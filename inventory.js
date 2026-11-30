@@ -352,6 +352,7 @@ async function itemModal(item=null){
  let minimumBaseThreshold=(item?Number(item.minimum_stock||0):0)*factor;
  let activeConversion=factor;
  let priceTouched=false;
+ let priceConfigKey=pUnit+'|'+factor;
  priceInput.addEventListener('input',()=>{priceTouched=true});
  const syncMinimum=(nextFactor)=>{
   if(!Number.isFinite(nextFactor)||nextFactor<=0)return;
@@ -365,8 +366,17 @@ async function itemModal(item=null){
   if(Number.isFinite(entered)&&entered>=0)minimumBaseThreshold=entered*activeConversion;
  });
  const updatePriceForConfiguration=()=>{
+  const currentFactor=Number(conv.value);
+  const nextKey=pSel.value+'|'+(Number.isFinite(currentFactor)&&currentFactor>0?currentFactor:'pending');
+  if(nextKey!==priceConfigKey){
+   priceConfigKey=nextKey;
+   priceTouched=false;
+   priceInput.value='';
+   $('inv-price-help').textContent='Pack/unit changed. Enter a fresh price for the selected purchase unit to avoid using a price from the previous pack size.';
+   return;
+  }
   if(!item||priceTouched)return;
-  const changed=pSel.value!==pUnit||Math.abs(Number(conv.value)-factor)>0.0000001;
+  const changed=pSel.value!==pUnit||Math.abs(currentFactor-factor)>0.0000001;
   priceInput.value=changed?'':(item.purchase_price??'');
   $('inv-price-help').textContent=changed?'Pack/unit changed. Enter a fresh price for the selected purchase unit to avoid using a price from the previous pack size.':'Enter the latest price for the selected purchase unit.';
  };
