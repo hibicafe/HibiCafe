@@ -33,7 +33,19 @@ const $=id=>document.getElementById(id);
 const money=n=>'₱'+(Number(n)||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 function displayPickupTime(value){if(!value)return '';const m=String(value).match(/^(\d{2}):(\d{2})/);if(!m)return String(value);const h=Number(m[1]);return (h%12||12)+':'+m[2]+' '+(h>=12?'PM':'AM')}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let catalog={products:[],addons:[],paymentQr:{}},cart=[],serviceType='Dine In',provider='Cash',busy=false;
+let catalog={products:[],addons:[]},cart=[],serviceType='Dine In',provider='Cash',busy=false;
+const paymentQrCache={gcash:null,bpi:null},paymentQrPromises={};
+async function loadPaymentQr(p){
+ const key=p==='GCash QR'?'gcash':p==='BPI QR'?'bpi':null;
+ if(!key)return '';
+ if(paymentQrCache[key]!==null)return paymentQrCache[key];
+ if(paymentQrPromises[key])return paymentQrPromises[key];
+ paymentQrPromises[key]=api({action:'paymentQr',provider:p}).then(data=>{
+  paymentQrCache[key]=typeof data.qr==='string'?data.qr:'';
+  return paymentQrCache[key];
+ }).finally(()=>{delete paymentQrPromises[key]});
+ return paymentQrPromises[key];
+}
 async function api(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':ANON_KEY},body:JSON.stringify(body)});const data=await r.json().catch(()=>({error:'Unexpected server response.'}));if(!r.ok)throw new Error(data.error||'Request failed.');return data}
 function priceMap(p){return p.sizes&&typeof p.sizes==='object'?p.sizes:{}}
 function selectedProductConfig(id){return {size:$(`size-${id}`)?.value||'',addons:[...document.querySelectorAll(`[data-addon-for="${CSS.escape(id)}"]:checked`)].map(x=>x.value)}}
@@ -103,8 +115,18 @@ function renderCart(){
  $('cart-lines').innerHTML=cart.length?cart.map(x=>{const p=catalog.products.find(y=>String(y.id)===String(x.productId)),soldOut=!p||p.soldOut;return '<div class="cartline"><div><strong>'+x.qty+' × '+esc(x.name)+'</strong><small>'+esc(x.size)+(x.addons.length?' · '+x.addons.map(a=>esc(a.name)).join(', '):'')+'</small>'+(soldOut?'<small class="sold">Sold out · remove this item to continue</small>':'')+'<button data-remove="'+esc(x.key)+'">Remove</button></div><strong>'+money(x.qty*x.unitPrice)+'</strong></div>'}).join(''):'<div class="muted">Your cart is empty. Add a drink to get started.</div>';
  document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart=cart.filter(x=>x.key!==b.dataset.remove);renderCart()});
 }
-function setProvider(p){provider=p;document.querySelectorAll('[data-provider]').forEach(b=>b.classList.toggle('active',b.dataset.provider===p));const show=p!=='Cash';$('qr-section').classList.toggle('hidden',!show);$('payment-reference').required=false;
- if(show){const url=p==='GCash QR'?catalog.paymentQr?.gcash:catalog.paymentQr?.bpi;$('qr-display').innerHTML=url?`<img src="${esc(url)}" alt="${esc(p)} payment QR"><p>Scan with ${p==='GCash QR'?'GCash':'BPI'} and enter your payment reference below.</p>`:`<strong>${esc(p)} QR code is not configured yet.</strong><p>Please contact Hibi Cafe or choose Cash until the cafe's QR image is added in POS Settings.</p>`;}
+function setProvider(p){
+ provider=p;document.querySelectorAll('[data-provider]').forEach(b=>b.classList.toggle('active',b.dataset.provider===p));
+ const show=p!=='Cash';$('qr-section').classList.toggle('hidden',!show);$('payment-reference').required=false;
+ if(show){
+  $('qr-display').innerHTML='<p>Loading payment QR…</p>';
+  loadPaymentQr(p).then(url=>{
+   if(provider!==p)return;
+   $('qr-display').innerHTML=url?'<img src="'+esc(url)+'" alt="'+esc(p)+' payment QR"><p>Scan with '+(p==='GCash QR'?'GCash':'BPI')+' and enter your payment reference below.</p>':'<strong>'+esc(p)+' QR code is not configured yet.</strong><p>Please contact Hibi Cafe or choose Cash until the cafe\'s QR image is added in POS Settings.</p>';
+  }).catch(e=>{
+   if(provider===p)$('qr-display').innerHTML='<strong>Could not load the payment QR.</strong><p>'+esc(e.message||'Please try again.')+'</p>';
+  });
+ }
 }
 function showTab(which){const order=which==='order';$('order-view').classList.toggle('hidden',!order);$('track-view').classList.toggle('hidden',order);$('tab-order').classList.toggle('active',order);$('tab-track').classList.toggle('active',!order);$('cartbar').classList.toggle('hidden',!order||!cart.length)}
 $('tab-order').onclick=()=>showTab('order');$('tab-track').onclick=()=>showTab('track');
@@ -133,7 +155,14 @@ $('close-cart').onclick=()=>$('cart-modal').classList.add('hidden');
 $('cart-modal').onclick=e=>{if(e.target===$('cart-modal'))$('cart-modal').classList.add('hidden')};
 $('cart-checkout').onclick=()=>{$('cart-modal').classList.add('hidden');toggleMenuBrowse(false);$('checkout-panel').classList.remove('hidden');showCheckoutStep(1);$('checkout-panel').scrollIntoView({behavior:'smooth',block:'start'})};
 $('checkout-back').onclick=()=>{if(checkoutStep>1)showCheckoutStep(checkoutStep-1);else{$('checkout-panel').classList.add('hidden');toggleMenuBrowse(true);window.scrollTo({top:0,behavior:'smooth'})}};
-$('checkout-next').onclick=()=>{if(checkoutStep===1){const name=$('customer-name').value.trim(),phone=$('customer-phone').value.trim();if(!name){$('checkout-error').textContent='Please enter your name.';return}showCheckoutStep(2)}else if(checkoutStep===2){if(serviceType==='Lalamove Delivery'&&!deliveryFormConfirmed){$('checkout-error').textContent='Please submit the Lalamove delivery form and confirm it before continuing.';return}if(provider!=='Cash'&&!(provider==='GCash QR'?catalog.paymentQr?.gcash:catalog.paymentQr?.bpi)){$('checkout-error').textContent='This QR payment method is not configured yet. Please choose Cash or contact the cafe.';return}showCheckoutStep(3)}};
+$('checkout-next').onclick=async()=>{
+ if(checkoutStep===1){const name=$('customer-name').value.trim();if(!name){$('checkout-error').textContent='Please enter your name.';return}showCheckoutStep(2)}
+ else if(checkoutStep===2){
+  if(serviceType==='Lalamove Delivery'&&!deliveryFormConfirmed){$('checkout-error').textContent='Please submit the Lalamove delivery form and confirm it before continuing.';return}
+  if(provider!=='Cash'&&!(await loadPaymentQr(provider))){$('checkout-error').textContent='This QR payment method is not configured yet. Please choose Cash or contact the cafe.';return}
+  showCheckoutStep(3);
+ }
+};
 $('place-order').onclick=async()=>{
  if(busy||!cart.length)return;
  const unavailable=cart.some(x=>{const p=catalog.products.find(y=>String(y.id)===String(x.productId));return !p||p.soldOut;});
@@ -141,7 +170,7 @@ $('place-order').onclick=async()=>{
  const name=$('customer-name').value.trim(),phone=$('customer-phone').value.trim(),reference=$('payment-reference').value.trim();
  if(!name){$('checkout-error').textContent='Please enter your name.';return}
  
- if(provider!=='Cash'&&!(provider==='GCash QR'?catalog.paymentQr?.gcash:catalog.paymentQr?.bpi)){$('checkout-error').textContent='This QR payment method is not configured yet. Please choose Cash or contact the cafe.';return}
+ if(provider!=='Cash'&&!(await loadPaymentQr(provider))){$('checkout-error').textContent='This QR payment method is not configured yet. Please choose Cash or contact the cafe.';return}
  busy=true;$('place-order').disabled=true;$('place-order').textContent='Submitting…';$('checkout-error').textContent='';
  try{
  const orderNote=[serviceType==='Lalamove Delivery'?'[LALAMOVE DELIVERY — CUSTOMER CONFIRMED FORM SUBMISSION] ':'',$('customer-note').value.trim()].filter(Boolean).join(' ').slice(0,300);const apiServiceType=serviceType==='Lalamove Delivery'?'Take Out':serviceType;const result=await api({action:'submit',customer:{name,phone,note:orderNote,pickupTime:serviceType==='Take Out'?$('pickup-time').value:''},serviceType:apiServiceType,paymentProvider:provider,paymentReference:reference.replace(/\D/g,'').slice(-4),expectedTotal:cart.reduce((n,x)=>n+x.qty*x.unitPrice,0),items:cart.map(x=>({productId:x.productId,size:x.size,qty:x.qty,addonIds:x.addons.map(a=>a.id)}))});
@@ -160,34 +189,43 @@ $('track-submit').onclick=async()=>{
  }catch(e){$('track-error').textContent=e.message||'Unable to find order.'}
  finally{$('track-submit').disabled=false;$('track-submit').textContent='Track Order'}
 };
-async function loadMenu(){try{catalog=await api({action:'menu'});$('menu-message').classList.add('hidden');renderCategories();renderMenu();setProvider(provider);renderCart()}catch(e){$('menu-message').classList.remove('hidden');$('menu-message').textContent=e.message||'Could not load the menu. Please try again later.'}}
+let menuLoadPromise=null,lastMenuLoadedAt=0;
+async function loadMenu({force=false}={}){
+ if(menuLoadPromise)return menuLoadPromise;
+ if(!force&&catalog.products.length&&Date.now()-lastMenuLoadedAt<30000)return;
+ menuLoadPromise=(async()=>{
+  try{
+   catalog=await api({action:'menu'});lastMenuLoadedAt=Date.now();
+   $('menu-message').classList.add('hidden');renderCategories();renderMenu();renderCart();
+  }catch(e){$('menu-message').classList.remove('hidden');$('menu-message').textContent=e.message||'Could not load the menu. Please try again later.';}
+ })();
+ try{return await menuLoadPromise}finally{menuLoadPromise=null}
+}
 function startAvailabilityRealtime(){
- const refreshFallback=()=>{if(!availabilityFallbackTimer)availabilityFallbackTimer=setInterval(loadMenu,15000)};
+ const refreshFallback=()=>{if(!availabilityFallbackTimer)availabilityFallbackTimer=setInterval(()=>{if(!document.hidden)loadMenu({force:true})},60000)};
  if(!REALTIME_SUPABASE){refreshFallback();return;}
  availabilityChannel=REALTIME_SUPABASE.channel('hibi-online-product-availability',{config:{private:false}})
-  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'app_data',filter:'key=eq.hibi-menu'},()=>loadMenu())
-  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'app_data',filter:'key=eq.hibi-addons'},()=>loadMenu())
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'app_data',filter:'key=eq.hibi-menu'},()=>loadMenu({force:true}))
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'app_data',filter:'key=eq.hibi-addons'},()=>loadMenu({force:true}))
   .on('postgres_changes',{event:'*',schema:'public',table:'online_product_availability'},payload=>{
    const row=payload.new||payload.old||{},id=String(row.product_id||'');
-   if(!id){loadMenu();return;}
-   if(row.business_date&&catalog.businessDate&&row.business_date!==catalog.businessDate){loadMenu();return;}
+   if(!id){loadMenu({force:true});return;}
+   if(row.business_date&&catalog.businessDate&&row.business_date!==catalog.businessDate){loadMenu({force:true});return;}
    const product=catalog.products.find(p=>String(p.id)===id);
    if(product)product.soldOut=payload.eventType==='DELETE'?false:row.status==='SoldOut';
    renderMenu();renderCart();
   })
-  .on('postgres_changes',{event:'*',schema:'public',table:'inventory_product_availability'},()=>loadMenu())
+  .on('postgres_changes',{event:'*',schema:'public',table:'inventory_product_availability'},()=>loadMenu({force:true}))
   .subscribe(status=>{
    if(status==='SUBSCRIBED'){
     if(availabilityFallbackTimer){clearInterval(availabilityFallbackTimer);availabilityFallbackTimer=null;}
-    loadMenu(); // Reconcile any change between the first menu load and subscription.
+    loadMenu({force:true}); // Reconcile any change between the first menu load and subscription.
    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')refreshFallback();
   });
 }
-loadMenu();
+loadMenu({force:true});
 startAvailabilityRealtime();
-// Keep menu listing changes in sync even if the app_data Realtime event is unavailable.
-const menuRefreshTimer=setInterval(()=>{if(!document.hidden)loadMenu()},15000);
 renderCart();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadMenu()});
-window.addEventListener('focus',loadMenu);
+window.addEventListener('focus',()=>loadMenu());
 </script></body></html>
