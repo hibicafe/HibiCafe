@@ -1387,6 +1387,13 @@ function applyPermissions(){
     const children=[...group.querySelectorAll('.nav-children button[data-page]')];
     group.hidden=!children.some(b=>!b.hidden);
   });
+  // Menu and Administration are superuser workspaces; keep them out of the
+  // staff navigation entirely, even if a child permission is added later.
+  if(!isSuperuser()){
+    document.querySelectorAll('#nav-tabs .nav-group[data-group="menu"], #nav-tabs .nav-group[data-group="administration"]').forEach(group=>{
+      group.hidden=true;
+    });
+  }
   const first=[...document.querySelectorAll('#nav-tabs button[data-page]')].find(b=>!b.hidden && can(b.dataset.permission));
   if(first && !document.querySelector('.page.active')) goToPage(first.dataset.page);
   restoreNavigationState();
