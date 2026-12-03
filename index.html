@@ -515,6 +515,9 @@ nav.tabs.sidebar-nav{display:flex;flex-direction:column;align-items:stretch;gap:
 .sidebar-nav .nav-group{display:flex;flex-direction:column;gap:3px;margin-top:4px;}
 /* Enforce role-based navigation visibility against all sidebar display rules. */
 #app .sidebar-nav [hidden]{display:none!important;}
+/* Hard-hide superuser-only workspaces for staff, independent of nav state. */
+#app.staff-navigation #nav-tabs .nav-group[data-group="menu"],
+#app.staff-navigation #nav-tabs .nav-group[data-group="administration"]{display:none!important;}
 .sidebar-nav .nav-group-toggle{font-weight:750;color:#42483e;}
 .sidebar-nav .nav-chevron{margin-left:auto;color:#8a9084;font-size:16px;transition:transform .16s ease;}
 .sidebar-nav .nav-group.expanded .nav-chevron{transform:rotate(180deg);}
@@ -1389,11 +1392,8 @@ function applyPermissions(){
   });
   // Menu and Administration are superuser workspaces; keep them out of the
   // staff navigation entirely, even if a child permission is added later.
-  if(!isSuperuser()){
-    document.querySelectorAll('#nav-tabs .nav-group[data-group="menu"], #nav-tabs .nav-group[data-group="administration"]').forEach(group=>{
-      group.hidden=true;
-    });
-  }
+  const app=document.getElementById('app');
+  app?.classList.toggle('staff-navigation',!isSuperuser());
   const first=[...document.querySelectorAll('#nav-tabs button[data-page]')].find(b=>!b.hidden && can(b.dataset.permission));
   if(first && !document.querySelector('.page.active')) goToPage(first.dataset.page);
   restoreNavigationState();
