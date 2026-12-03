@@ -4299,7 +4299,8 @@ function renderMenuMgmt(){
     </div>
   `;
   el.querySelectorAll('[data-menu-workspace-tab]').forEach(b=>b.onclick=()=>{
-    if(b.dataset.menuWorkspaceTab==='recipes')window.renderMenuRecipesPage?.();
+    if(typeof goToPage==='function')goToPage(b.dataset.menuWorkspaceTab==='recipes'?'menu-recipes':'menu-products');
+    else if(b.dataset.menuWorkspaceTab==='recipes')window.renderMenuRecipesPage?.();
     else renderMenuMgmt();
   });
   document.getElementById('quick-availability-menu-btn').onclick = openAvailabilityModal;
