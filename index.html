@@ -513,8 +513,8 @@ nav.tabs.sidebar-nav{display:flex;flex-direction:column;align-items:stretch;gap:
 .sidebar-nav .nav-icon{width:20px;min-width:20px;text-align:center;font-size:17px;line-height:1;}
 .sidebar-nav .nav-label{overflow:hidden;text-overflow:ellipsis;}
 .sidebar-nav .nav-group{display:flex;flex-direction:column;gap:3px;margin-top:4px;}
-/* Enforce role-based navigation visibility despite author display rules. */
-#nav-tabs [hidden]{display:none!important;}
+/* Enforce role-based navigation visibility against all sidebar display rules. */
+#app .sidebar-nav [hidden]{display:none!important;}
 .sidebar-nav .nav-group-toggle{font-weight:750;color:#42483e;}
 .sidebar-nav .nav-chevron{margin-left:auto;color:#8a9084;font-size:16px;transition:transform .16s ease;}
 .sidebar-nav .nav-group.expanded .nav-chevron{transform:rotate(180deg);}
@@ -1375,7 +1375,7 @@ const supabaseClient = window.supabase?.createClient ? window.supabase.createCli
 let CURRENT_USER = null;
 let CURRENT_PROFILE = null;
 const DEFAULT_PERMISSIONS = ['pos','grab','orders','expenses','dashboard','reports','menu','audit','settings'];
-const STAFF_PERMISSIONS = new Set(['dashboard','pos','orders','expenses','reports','inventory']);
+const STAFF_PERMISSIONS = new Set(['dashboard','pos','grab','orders','expenses','reports','inventory']);
 function isSuperuser(){ return CURRENT_PROFILE?.role==='superuser'; }
 function can(permission){ return isSuperuser() || STAFF_PERMISSIONS.has(permission); }
 function applyPermissions(){
