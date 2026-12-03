@@ -16,19 +16,33 @@ const displayUnit=item=>unitLabel(purchaseUnit(item));
 const formatBalance=item=>{const qty=item.quantity_on_hand/purchaseFactor(item);return fmt(qty)+' '+unitLabelForQty(purchaseUnit(item),qty)};
 const standardFactor=(purchase,consumption)=>{const p=purchaseOptions.find(x=>x[0]===purchase),c=consumptionOptions.find(x=>x[0]===consumption);if(!p||!c||p[2]!==c[2]||p[3]===null)return null;const base={mass:{g:1,kg:1000},volume:{ml:1,L:1000},count:{pc:1}}[p[2]];return base[purchase]/base[consumption]};
 let rows=[],cats=[],filter='all',query='',stockFilter='all',sortColumn='name',sortDirection='asc';
+let currentInventoryView='overview';
 function root(){return $('inventory-content');}
-function inventoryTabBar(active){
- const tabs=[['overview','Store Stock'],['warehouse','Warehouse']];if(isSuperuser()){tabs.splice(1,0,['movement','Movement history'],['counts','Stock count history']);tabs.push(['recipes','Recipes & costing'],['categories','Categories']);}
- return '<nav class="inv-tabs" aria-label="Inventory sections">'+tabs.map(([id,label])=>'<button type="button" class="inv-tab '+(active===id?'active':'')+'" data-inv-tab="'+id+'">'+label+'</button>').join('')+'</nav>';
+function inventoryTabBar(){return '';}
+function bindInventoryTabs(){}
+function menuWorkspaceTabs(active){
+ return '<nav class="menu-workspace-tabs" aria-label="Menu Management pages"><button type="button" class="'+(active==='products'?'is-active':'')+'" data-menu-workspace-tab="products">Products &amp; Add-ons</button><button type="button" class="'+(active==='recipes'?'is-active':'')+'" data-menu-workspace-tab="recipes">Recipes &amp; Costing</button></nav>';
 }
-function bindInventoryTabs(){root().querySelectorAll('[data-inv-tab]').forEach(b=>b.onclick=()=>{const t=b.dataset.invTab;if(t==='overview')render();if(t==='movement')historyModal();if(t==='counts')stockCountHistoryModal();if(t==='warehouse')warehouseModal();if(t==='recipes'&&isSuperuser())recipeModal();if(t==='categories'&&isSuperuser())categoryModal()})}
-function openInventoryView(content,active='movement'){
- const host=root();if(!host)return;
+function bindMenuWorkspaceTabs(host){
+ host.querySelectorAll('[data-menu-workspace-tab]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.menuWorkspaceTab==='recipes')recipeModal();
+  else if(typeof renderMenuMgmt==='function')renderMenuMgmt();
+ });
+}
+function openInventoryView(content,active='movement',hostOverride=null,section='inventory'){
+ const host=hostOverride||root();if(!host)return;
  const heading=(content.match(/<h3>(.*?)<\/h3>/i)||[])[1]||'Inventory workspace';
- host.innerHTML='<div class="inv-wrap inv-workspace"><div class="inv-workspace-top"><div class="inv-crumb">INVENTORY</div><div class="inv-page-heading">'+heading+'</div></div>'+inventoryTabBar(active)+'<div class="inv-page-content">'+content+'</div></div>';
- bindInventoryTabs();
+ const crumb=section==='menu'?'MENU MANAGEMENT':'INVENTORY';
+ host.innerHTML='<div class="inv-wrap inv-workspace"><div class="inv-workspace-top"><div class="inv-crumb">'+crumb+'</div><div class="inv-page-heading">'+heading+'</div></div>'+(section==='menu'?menuWorkspaceTabs(active):inventoryTabBar(active))+'<div class="inv-page-content">'+content+'</div></div>';
+ if(section==='menu')bindMenuWorkspaceTabs(host);else bindInventoryTabs();
 }
-function closeInventoryView(){const active=root()?.querySelector('[data-inv-tab].active')?.dataset.invTab||'overview';if(active==='overview')render();else if(active==='movement')historyModal();else if(active==='counts')stockCountHistoryModal();else if(active==='warehouse')warehouseModal();else if(active==='recipes'&&isSuperuser())recipeModal();else if(active==='categories'&&isSuperuser())categoryModal();else render()}
+function closeInventoryView(){
+ if(currentInventoryView==='movement'||currentInventoryView==='movements')historyModal();
+ else if(currentInventoryView==='counts')stockCountHistoryModal();
+ else if(currentInventoryView==='warehouse')warehouseModal();
+ else if(currentInventoryView==='categories'&&isSuperuser())categoryModal();
+ else render();
+}
 function css(){if($('inventory-css'))return;const st=document.createElement('style');st.id='inventory-css';st.textContent=`#page-inventory{background:#fff}.inv-wrap{width:100%;padding:26px 30px;overflow:auto;background:#fff;color:#292929}.inv-head{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}.inv-head h1{font-size:26px;margin:0}.inv-sub{color:#777;font-size:13px;margin-top:5px}.inv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:22px 0}.inv-stat{border:1px solid #e8e8e4;border-radius:12px;padding:16px}.inv-stat strong{display:block;font-size:24px}.inv-stat span{font-size:12px;color:#777}.inv-tools{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}.inv-tools input,.inv-tools select{border:1px solid #ddd;border-radius:9px;padding:10px 12px;background:white}.inv-table{width:100%;border-collapse:collapse;font-size:13px}.inv-table th,.inv-table td{text-align:left;padding:13px 10px;border-bottom:1px solid #eee}.inv-table th{color:#777;font-weight:600;background:#fafaf8}.inv-pill{display:inline-block;border-radius:20px;padding:4px 9px;background:#edf6ef;color:#28633a;font-size:11px}.inv-pill.low{background:#fff3df;color:#8a5a11}.inv-empty{padding:35px;text-align:center;color:#888;border:1px dashed #ddd;border-radius:12px}.inv-btn{border:0;border-radius:9px;padding:10px 14px;background:#252525;color:white;font-weight:600;cursor:pointer}.inv-btn.secondary{background:#f1f1ee;color:#333}.inv-btn:disabled{opacity:.5}.inv-modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.inv-modal-grid label{font-size:12px;color:#666;display:block;margin-bottom:5px}.inv-modal-grid input,.inv-modal-grid select,.inv-modal-grid textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #ddd;border-radius:8px;background:#fff}.inv-modal-grid .wide{grid-column:1/-1}.inv-page-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:18px;margin-bottom:22px;border-bottom:1px solid #e9e9e5}.inv-crumb{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#9a866e}.inv-page-heading{font-size:20px;font-weight:750;margin-top:4px;color:#292929}.inv-page-content{max-width:1500px;margin:0 auto}.inv-page-content .modal-head{margin:0 0 18px;padding:0}.inv-page-content .modal-head h3{font-size:23px;margin:0 0 6px;color:#292929}.inv-page-content .msub{font-size:13px;color:#777;line-height:1.5}.inv-page-content .modal-body{padding:0;margin:0 0 22px;max-height:none;overflow:visible}.inv-page-content .modal-foot{display:flex;justify-content:flex-end;gap:9px;padding:16px 0 0;border-top:1px solid #eee;position:sticky;bottom:0;background:#fff}.inv-page-content .inv-modal-grid{max-width:1050px}.inv-page-content .inv-table{min-width:760px}.inv-page-content .inv-table th{position:sticky;top:0;z-index:1}.inv-page-content .inv-empty{max-width:100%}.inv-page-content input,.inv-page-content select,.inv-page-content textarea{font:inherit}
  .inv-workspace-tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:0 0 16px;padding:13px;background:#fff;border:1px solid #e6e9e1;border-radius:12px}
  .inv-workspace-tools input,.inv-workspace-tools select{min-height:39px;padding:9px 11px;border:1px solid #dfe3d9;border-radius:8px;background:#fff;min-width:150px}
@@ -774,7 +788,7 @@ async function recipeModal(){
  if(!isSuperuser()){toast('Only superusers can manage recipes.');return}
  const products=Array.isArray(MENU?.products)?MENU.products:[],addons=Array.isArray(ADDONS)?ADDONS:[];
  const targets='<option value="">Choose…</option>'+products.filter(p=>p.active!==false).flatMap(p=>Object.keys(p.sizes||{}).map(s=>'<option value="'+esc(p.id)+'|'+esc(s)+'">'+esc(p.name)+' · '+esc(s)+'</option>')).join('')+addons.filter(a=>a.active!==false).map(a=>'<option value="addon|'+esc(a.id)+'">Add-on · '+esc(a.name)+'</option>').join('');
- openInventoryView('<div class="modal-head"><h3>Recipes &amp; costing</h3><div class="msub">Set ingredient quantities per drink size or add-on. Costs are calculated from each ingredient’s latest purchase price and pack conversion.</div></div><div class="modal-body"><div class="recipe-browser"><aside class="recipe-browser-left"><div class="recipe-browser-head"><strong>Menu products</strong><input id="recipe-product-search" placeholder="Search products…" aria-label="Search products"><select id="recipe-category-filter"><option value="all">All categories</option></select></div><div class="recipe-product-list" id="recipe-product-list"></div></aside><section class="recipe-browser-right"><div class="recipe-detail-head" id="recipe-detail-head"><div class="recipe-empty">Select a product from the list to manage its recipe.</div></div><div class="recipe-detail-body"><div class="recipe-size-tabs" id="recipe-size-tabs"></div><select id="recipe-target" style="display:none" aria-hidden="true">'+targets+'</select><div id="recipe-editor"><div class="recipe-empty">Choose a product or add-on to begin.</div></div></div></section></div></div><div class="modal-foot"><button class="btn btn-primary" id="recipe-save">Save recipe</button></div>', 'recipes');
+ openInventoryView('<div class="modal-head"><h3>Recipes &amp; costing</h3><div class="msub">Set ingredient quantities per drink size or add-on. Costs are calculated from each ingredient’s latest purchase price and pack conversion.</div></div><div class="modal-body"><div class="recipe-browser"><aside class="recipe-browser-left"><div class="recipe-browser-head"><strong>Menu products</strong><input id="recipe-product-search" placeholder="Search products…" aria-label="Search products"><select id="recipe-category-filter"><option value="all">All categories</option></select></div><div class="recipe-product-list" id="recipe-product-list"></div></aside><section class="recipe-browser-right"><div class="recipe-detail-head" id="recipe-detail-head"><div class="recipe-empty">Select a product from the list to manage its recipe.</div></div><div class="recipe-detail-body"><div class="recipe-size-tabs" id="recipe-size-tabs"></div><select id="recipe-target" style="display:none" aria-hidden="true">'+targets+'</select><div id="recipe-editor"><div class="recipe-empty">Choose a product or add-on to begin.</div></div></div></section></div></div><div class="modal-foot"><button class="btn btn-primary" id="recipe-save">Save recipe</button></div>', 'recipes', $('menu-content'), 'menu');
  const items=rows.filter(x=>x.active);
  const editor=$('recipe-editor'),productList=$('recipe-product-list'),searchBox=$('recipe-product-search'),categoryFilter=$('recipe-category-filter'),sizeTabs=$('recipe-size-tabs'),detailHead=$('recipe-detail-head');
  let selectedBrowserKey='';
@@ -856,5 +870,19 @@ async function recipeModal(){
  $('recipe-save').onclick=async()=>{const target=$('recipe-target').value;if(!target){toast('Choose a product size or add-on.');return}const addon=target.startsWith('addon|'),parts=target.split('|'),payload=[];for(const row of recipeLinesHost.querySelectorAll('.recipe-row')){const item_id=row.querySelector('.recipe-item')?.value;if(!item_id)continue;const qty=Number(row.querySelector('.recipe-qty')?.value);if(!Number.isFinite(qty)||qty===0){toast('Enter a non-zero ingredient quantity. Use a negative value to subtract an ingredient.');return}payload.push({item_id,quantity_per_unit:qty,optional:row.querySelector('.recipe-optional')?.value==='true'})}if(!payload.length){toast('Add at least one ingredient.');return}const saved=await supabaseClient.rpc('hibi_save_inventory_recipe',{p_recipe_type:addon?'addon':'product',p_product_id:addon?null:parts[0],p_product_size:addon?null:parts.slice(1).join('|'),p_addon_id:addon?parts[1]:null,p_lines:payload});if(saved.error){toast(saved.error.message);return}await writeAudit('inventory_recipe_saved','recipe',target,'',{lines:payload.length});await refreshInventoryVariantAvailability();await loadTarget();renderBrowserList();toast('Recipe saved. Costing is calculated from current ingredient purchase prices.')};
  renderCosting();
 }
-let inventoryRealtime=null;window.renderInventoryPage=()=>{if(!inventoryRealtime&&supabaseClient){inventoryRealtime=supabaseClient.channel('hibi-inventory-live').on('postgres_changes',{event:'*',schema:'public',table:'inventory_balances'},()=>load().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'inventory_items'},()=>load().catch(console.error)).subscribe()}return load().catch(e=>{console.error(e);toast('Could not load inventory: '+e.message)})};
+let inventoryRealtime=null;
+window.renderInventoryPage=()=>{
+ currentInventoryView='overview';
+ if(!inventoryRealtime&&supabaseClient){inventoryRealtime=supabaseClient.channel('hibi-inventory-live').on('postgres_changes',{event:'*',schema:'public',table:'inventory_balances'},()=>load().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'inventory_items'},()=>load().catch(console.error)).subscribe()}
+ return load().catch(e=>{console.error(e);toast('Could not load inventory: '+e.message)});
+};
+window.renderInventorySubpage=(view)=>{
+ currentInventoryView=view==='movements'?'movement':view;
+ if(view==='warehouse')return warehouseModal();
+ if(view==='movements'||view==='movement')return historyModal();
+ if(view==='counts')return stockCountHistoryModal();
+ if(view==='categories'&&isSuperuser())return categoryModal();
+ return window.renderInventoryPage();
+};
+window.renderMenuRecipesPage=()=>recipeModal();
 })();
