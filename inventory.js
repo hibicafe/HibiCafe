@@ -18,7 +18,7 @@ const standardFactor=(purchase,consumption)=>{const p=purchaseOptions.find(x=>x[
 let rows=[],cats=[],filter='all',query='',stockFilter='all',sortColumn='name',sortDirection='asc';
 function root(){return $('inventory-content');}
 function inventoryTabBar(active){
- const tabs=[['overview','Overview'],['movement','Movement history'],['counts','Stock count history'],['warehouse','Warehouse']];if(isSuperuser())tabs.push(['recipes','Recipes & costing'],['categories','Categories']);
+ const tabs=[['overview','Store Stock'],['warehouse','Warehouse']];if(isSuperuser()){tabs.splice(1,0,['movement','Movement history'],['counts','Stock count history']);tabs.push(['recipes','Recipes & costing'],['categories','Categories']);}
  return '<nav class="inv-tabs" aria-label="Inventory sections">'+tabs.map(([id,label])=>'<button type="button" class="inv-tab '+(active===id?'active':'')+'" data-inv-tab="'+id+'">'+label+'</button>').join('')+'</nav>';
 }
 function bindInventoryTabs(){root().querySelectorAll('[data-inv-tab]').forEach(b=>b.onclick=()=>{const t=b.dataset.invTab;if(t==='overview')render();if(t==='movement')historyModal();if(t==='counts')stockCountHistoryModal();if(t==='warehouse')warehouseModal();if(t==='recipes'&&isSuperuser())recipeModal();if(t==='categories'&&isSuperuser())categoryModal()})}
