@@ -640,6 +640,87 @@ td{border-color:#edf0e9;line-height:1.45;}
 .sidebar-nav .nav-children .nav-link{padding-left:18px!important;}
 .sidebar-nav .nav-link.direct{padding-left:14px!important;}
 </style>
+
+<style id="hibi-facebook-style-sidebar">
+/* Facebook-inspired desktop sidebar: dark surface, text-first navigation */
+@media (min-width:901px){
+  #app{grid-template-columns:260px minmax(0,1fr)!important;}
+  #app.sidebar-collapsed{grid-template-columns:260px minmax(0,1fr)!important;}
+  #app.sidebar-collapsed .topbar{width:260px!important;padding:22px 14px 16px!important;}
+  #app.sidebar-collapsed .brand>div:not(.mark),
+  #app.sidebar-collapsed .nav-label,
+  #app.sidebar-collapsed .nav-chevron,
+  #app.sidebar-collapsed .topbar-right .cashier-pill,
+  #app.sidebar-collapsed .topbar-right .user-menu-btn,
+  #app.sidebar-collapsed .topbar-right .clock,
+  #app.sidebar-collapsed .topbar-right #db-status-chip span:last-child{display:initial!important;}
+  #app.sidebar-collapsed .brand{justify-content:flex-start!important;padding-left:7px!important;padding-right:7px!important;}
+  #app.sidebar-collapsed .sidebar-nav button{justify-content:flex-start!important;padding:9px 12px!important;}
+  #app.sidebar-collapsed .sidebar-nav .nav-group.expanded .nav-children{display:flex!important;}
+  #app.sidebar-collapsed .topbar-right{align-items:stretch!important;padding-left:5px!important;padding-right:5px!important;}
+  #app.sidebar-collapsed .sidebar-toggle{display:none!important;}
+  .sidebar-toggle{display:none!important;}
+}
+.topbar{
+  background:#242526!important;color:#e4e6eb!important;
+  border-right:1px solid #3e4042!important;
+  box-shadow:1px 0 8px rgba(0,0,0,.08)!important;
+}
+.brand{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;border-bottom:1px solid #3e4042!important;padding:2px 7px 18px!important;}\n.brand .name,.brand .sub{display:block!important;}
+.brand .name{color:#f5f6f7!important;}
+.brand .sub{color:#b0b3b8!important;}
+.sidebar-nav{gap:7px!important;padding-top:2px!important;}
+.sidebar-nav>.nav-link.direct{
+  min-height:42px!important;border-radius:8px!important;
+  color:#e4e6eb!important;font-size:13px!important;font-weight:650!important;
+  padding:10px 12px!important;
+}
+.sidebar-nav .nav-group{
+  margin:7px 0 0!important;padding-top:10px!important;
+  border-top:1px solid #3e4042!important;gap:3px!important;
+}
+.sidebar-nav .nav-group-toggle{
+  min-height:28px!important;padding:4px 10px!important;
+  color:#b0b3b8!important;background:transparent!important;
+  font-size:10px!important;font-weight:750!important;
+  letter-spacing:.09em!important;text-transform:uppercase!important;
+}
+.sidebar-nav .nav-chevron{color:#b0b3b8!important;}
+.sidebar-nav .nav-link,
+.sidebar-nav .nav-children .nav-link{
+  color:#e4e6eb!important;background:transparent!important;
+  box-shadow:none!important;border-radius:8px!important;
+  font-size:13px!important;font-weight:500!important;
+  min-height:37px!important;padding:8px 12px 8px 17px!important;
+}
+.sidebar-nav button:hover,
+.sidebar-nav .nav-link:hover,
+.sidebar-nav .nav-group-toggle:hover{
+  background:#3a3b3c!important;color:#fff!important;
+}
+.sidebar-nav button.active,
+.sidebar-nav .nav-children .nav-link.active{
+  background:#3a3b3c!important;color:#fff!important;
+  box-shadow:inset 3px 0 0 #d9a45b!important;font-weight:700!important;
+}
+.sidebar-nav .nav-children{padding:2px 0 4px 8px!important;gap:2px!important;}
+.sidebar-nav .nav-children .nav-link:before{display:none!important;content:none!important;}
+.topbar-right{
+  border-top:1px solid #3e4042!important;color:#b0b3b8!important;
+}
+.topbar-right .cashier-pill,
+.topbar-right .user-menu-btn,
+.topbar-right #db-status-chip{
+  background:#3a3b3c!important;color:#e4e6eb!important;
+  border-color:#4b4d4f!important;
+}
+.topbar-right .clock{color:#b0b3b8!important;}
+.sidebar-toggle{background:#3a3b3c!important;color:#e4e6eb!important;border-color:#4b4d4f!important;}
+@media(max-width:900px){
+  .topbar{background:#242526!important;border-right:1px solid #3e4042!important;}
+  .sidebar-toggle{display:none!important;}
+}
+</style>
 </head>
 <body>
 <div id="login-screen" class="login-screen">
