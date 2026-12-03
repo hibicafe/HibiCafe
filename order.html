@@ -210,6 +210,7 @@ function startAvailabilityRealtime(){
  availabilityChannel=REALTIME_SUPABASE.channel('hibi-online-product-availability',{config:{private:false}})
   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'app_data',filter:'key=eq.hibi-menu'},()=>loadMenu({force:true}))
   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'app_data',filter:'key=eq.hibi-addons'},()=>loadMenu({force:true}))
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'app_data',filter:'key=eq.hibi-settings'},()=>{paymentQrCache.gcash=null;paymentQrCache.bpi=null;})
   .on('postgres_changes',{event:'*',schema:'public',table:'online_product_availability'},payload=>{
    const row=payload.new||payload.old||{},id=String(row.product_id||'');
    if(!id){loadMenu({force:true});return;}
