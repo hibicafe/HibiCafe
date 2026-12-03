@@ -22,13 +22,13 @@ function inventoryTabBar(){return '';}
 function bindInventoryTabs(){}
 function openInventoryView(content,active='movement',hostOverride=null,section='inventory'){
  const host=hostOverride||root();if(!host)return;
- const headMatch=content.match(/<div class="modal-head">([\s\S]*?)<\/div>/i);
- const headHtml=headMatch?.[1]||'';
- const heading=(headHtml.match(/<h3>([\s\S]*?)<\/h3>/i)||[])[1]||'Inventory';
- const subtitle=(headHtml.match(/<div class="msub">([\s\S]*?)<\/div>/i)||[])[1]||'';
- const body=headMatch?content.replace(headMatch[0],''):content;
+ const parsed=document.createElement('div');parsed.innerHTML=content;
+ const head=parsed.querySelector('.modal-head');
+ const heading=head?.querySelector('h3')?.innerHTML||'Inventory';
+ const subtitle=head?.querySelector('.msub')?.innerHTML||'';
+ head?.remove();
  const crumb=section==='menu'?'MENU MANAGEMENT':'INVENTORY';
- host.innerHTML='<div class="inv-wrap inv-workspace"><div class="inv-workspace-top"><div class="inv-crumb">'+crumb+'</div><div class="inv-page-heading">'+heading+'</div>'+(subtitle?'<div class="inv-page-subtitle">'+subtitle+'</div>':'')+'</div>'+(section==='menu'?'':inventoryTabBar(active))+'<div class="inv-page-content">'+body+'</div></div>';
+ host.innerHTML='<div class="inv-wrap inv-workspace"><div class="inv-workspace-top"><div class="inv-crumb">'+crumb+'</div><div class="inv-page-heading">'+heading+'</div>'+(subtitle?'<div class="inv-page-subtitle">'+subtitle+'</div>':'')+'</div>'+(section==='menu'?'':inventoryTabBar(active))+'<div class="inv-page-content">'+parsed.innerHTML+'</div></div>';
  bindInventoryTabs();
 }
 function closeInventoryView(){
