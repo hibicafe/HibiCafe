@@ -23,13 +23,10 @@ function bindInventoryTabs(){}
 function openInventoryView(content,active='movement',hostOverride=null,section='inventory'){
  const host=hostOverride||root();if(!host)return;
  const parsed=document.createElement('div');parsed.innerHTML=content;
- const head=parsed.querySelector('.modal-head');
- const heading=head?.querySelector('h3')?.innerHTML||'Inventory';
- const subtitle=head?.querySelector('.msub')?.innerHTML||'';
- head?.remove();
- const crumb=section==='menu'?'MENU MANAGEMENT':'INVENTORY';
- host.innerHTML='<div class="inv-wrap inv-workspace"><div class="inv-workspace-top"><div class="inv-crumb">'+crumb+'</div><div class="inv-page-heading">'+heading+'</div>'+(subtitle?'<div class="inv-page-subtitle">'+subtitle+'</div>':'')+'</div>'+(section==='menu'?'':inventoryTabBar(active))+'<div class="inv-page-content">'+parsed.innerHTML+'</div></div>';
- bindInventoryTabs();
+ // Keep the page's own heading in one place; do not duplicate it in a second workspace header.
+ // Remove any legacy internal workspace navigation that can appear inside these subpages.
+ parsed.querySelectorAll('.inv-workspace-tabs,.inv-subnav,.inv-internal-nav,.recipe-workspace-nav').forEach(node=>node.remove());
+ host.innerHTML='<div class="inv-wrap inv-workspace"><div class="inv-page-content">'+parsed.innerHTML+'</div></div>';
 }
 function closeInventoryView(){
  if(currentWorkspace==='menu'){currentWorkspace='menu';if(typeof renderMenuMgmt==='function')renderMenuMgmt();return;}
