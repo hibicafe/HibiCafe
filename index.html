@@ -927,7 +927,7 @@ td{border-color:#edf0e9;line-height:1.45;}
     </nav>
     <div class="topbar-right">
       <button class="db-status-chip checking" id="db-status-chip" type="button" title="Checking database connection"><span class="db-status-dot"></span><span id="db-status-label">DB…</span></button>
-      <span class="cashier-pill" id="cashier-pill">Cashier: —</span><button class="user-menu-btn" id="logout-btn">Log out</button>
+      <button class="user-menu-btn" id="logout-btn">Log out</button>
       <span class="clock" id="clock"></span>
     </div>
   </div>
@@ -1421,7 +1421,7 @@ function requireActionReason(label='this change'){
   if(!reason || !reason.trim()){ toast('A reason / note is required.'); return null; }
   return reason.trim();
 }
-function showApp(){ document.getElementById('login-screen').style.display='none'; document.getElementById('app').style.display=''; document.getElementById('cashier-pill').textContent='User: '+(CURRENT_PROFILE?.display_name||CURRENT_PROFILE?.username||'Staff'); applyPermissions(); updateDatabaseStatusUI(); subscribeInventoryAvailability(); }
+function showApp(){ document.getElementById('login-screen').style.display='none'; document.getElementById('app').style.display=''; applyPermissions(); updateDatabaseStatusUI(); subscribeInventoryAvailability(); }
 function showLoginError(msg){ const e=document.getElementById('login-error'); e.textContent=msg||''; }
 async function doLogin(){
   showLoginError(''); const username=document.getElementById('login-username').value.trim().toLowerCase(); const password=document.getElementById('login-password').value;
@@ -2561,7 +2561,6 @@ setInterval(tickClock, 1000*15); tickClock();
    ============================================================ */
 function renderPOS(){
   const oldBanner=document.getElementById('business-day-banner'); if(oldBanner) oldBanner.remove();
-  document.getElementById('cashier-pill').textContent = 'Cashier: ' + ((CURRENT_PROFILE?.display_name||CURRENT_PROFILE?.username||'Staff'));
   const bd=businessDayStatus();
   const lateMode=isBusinessDayClosing() && selectedOrderDate===bd.date;
   const posTitle=document.getElementById('pos-title'); if(posTitle) posTitle.textContent=(isDateLocked(selectedOrderDate)?'🔒 Day Reconciled — ':lateMode?'🕒 Finish '+bd.date+' Closing — ':'')+(orderChannel==='GrabFood'?'GrabFood Order':'Walk-in Order');
@@ -5127,7 +5126,7 @@ function renderSettings(){
     if(rows[0]) CURRENT_PROFILE = {...CURRENT_PROFILE, ...rows[0]};
     SETTINGS.cashierName = CURRENT_PROFILE.display_name || CURRENT_PROFILE.username || 'Staff';
     await writeAudit('change_display_name','profile',CURRENT_USER.id,'Display name updated',{displayName:name});
-    document.getElementById('cashier-pill').textContent='User: '+SETTINGS.cashierName;
+    
     toast('Display name updated');
   };
   if(isSuperuser()){
