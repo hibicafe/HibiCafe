@@ -380,91 +380,7 @@ nav.tabs button:hover{background:#303030;color:#fff;} nav.tabs button.active{bac
 .dashboard-compact .stat-grid{gap:12px;}
 @media (max-width: 900px){#dashboard-content .two-col{grid-template-columns:1fr!important;}}
 
-<style>
-/* Dashboard: uniform separator immediately before Total rows */
-#dashboard-content table tr.total-row td {
-  border-top: 2px solid rgba(32,32,32,.45);
-  padding-top: 10px;
-}
-#dashboard-content table tr.total-row {
-  font-weight: 700;
-}
 
-/* Hibi Cafe visual refresh — warm espresso sidebar + soft cafe canvas */
-#app{grid-template-columns:272px minmax(0,1fr)!important;}
-:root{
- --shell-bg:#EEE9DE;--shell-border:#45483B;--shell-ink:#2B2B22;--shell-muted:#B8B6A8;--shell-active:#3C4031;
- --cream:#F4F0E7;--cream-dim:#E9E2D4;--panel:#F8F5ED;--line:#DAD1C0;--text-dim:#827966;
-}
-body{background:#EEE9DE!important;color:#2B2B22;}
-#app{background:#EEE9DE!important;}
-.topbar{
- width:272px!important;padding:25px 16px 16px!important;gap:17px!important;
- background:#25271F!important;color:#F4F0E7!important;border-right:1px solid #3C3F32!important;
- box-shadow:8px 0 28px rgba(27,25,17,.07);
-}
-.brand{padding:2px 9px 16px!important;border-bottom:1px solid #414337;gap:12px!important;}
-.brand .mark{width:40px!important;height:40px!important;flex-basis:40px!important;border-radius:12px!important;background:linear-gradient(145deg,#C18A4C,#D8B56E)!important;color:#29271E!important;box-shadow:0 4px 12px rgba(0,0,0,.18);}
-.brand .name{color:#F7F2E8!important;font-size:18px!important;letter-spacing:-.025em;}
-.brand .sub{color:#B5AA91!important;font-size:9px!important;letter-spacing:.16em!important;}
-.sidebar-toggle{background:#34372C!important;border:1px solid #4B4E40!important;color:#D8CFBC!important;border-radius:9px!important;width:30px!important;height:30px!important;}
-.sidebar-toggle:hover{background:#414536!important;color:#fff!important;}
-nav.tabs.sidebar-nav{gap:7px!important;padding:2px 0;}
-.sidebar-nav .nav-group{gap:4px!important;margin-top:7px!important;}
-.sidebar-nav button{min-height:42px!important;padding:10px 12px!important;border-radius:10px!important;color:#C4C2B6!important;font-size:13px!important;font-weight:600!important;transition:background .16s ease,color .16s ease,transform .16s ease;}
-.sidebar-nav button:hover{background:#33362B!important;color:#FFF9EC!important;}
-.sidebar-nav button.active{background:#414635!important;color:#F4D8A8!important;box-shadow:inset 3px 0 0 #C99A58!important;}
-.sidebar-nav .nav-icon{width:22px!important;min-width:22px!important;height:22px;display:inline-grid;place-items:center;border-radius:7px;background:#35382D;color:#D0B17D;font-size:14px!important;}
-.sidebar-nav .nav-group-toggle{color:#E5DDCB!important;font-weight:750!important;letter-spacing:.01em;}
-.sidebar-nav .nav-group-toggle .nav-icon{background:transparent;color:#C6A36C;}
-.sidebar-nav .nav-chevron{color:#938F7F!important;font-size:15px!important;}
-.sidebar-nav .nav-children{margin:2px 0 3px 10px!important;padding:4px 0 4px 17px!important;border-left:1px solid #4A4D40;gap:3px!important;}
-.sidebar-nav .nav-children .nav-link{min-height:36px!important;padding:8px 11px!important;color:#B8B8AA!important;font-size:12.5px!important;font-weight:550!important;border-radius:8px!important;}
-.sidebar-nav .nav-children .nav-link:hover{background:#33362B!important;color:#FFF8E9!important;}
-.sidebar-nav .nav-children .nav-link.active{background:#414635!important;color:#F4D8A8!important;font-weight:700!important;box-shadow:none!important;}
-.sidebar-nav .nav-children .nav-link.active:before{background:#D0A15D!important;width:6px!important;height:6px!important;}
-.topbar-right{border-top:1px solid #414337!important;color:#B9B5A6!important;padding:15px 5px 0!important;gap:10px!important;}
-.topbar-right .cashier-pill{background:#34372C!important;color:#E6DDCB!important;border:1px solid #484B3E;}
-.topbar-right .user-menu-btn{background:#C49A60!important;color:#28271F!important;font-weight:750!important;}
-.topbar-right .user-menu-btn:hover{background:#D6B477!important;}
-.topbar-right .clock{color:#9D9A8C!important;}
-.topbar-right #db-status-chip{background:#34372C!important;border-color:#484B3E!important;color:#D5D0C1!important;}
-.page,.page.active{background:#EEE9DE!important;}
-.page-scroll{background:transparent!important;}
-.page-title h1{color:#302D23!important;}
-.page-title .psub{color:#817966!important;}
-.card,.stat-card,.filter-bar{background:#F8F5ED!important;border-color:#DDD4C3!important;box-shadow:0 2px 8px rgba(48,39,24,.045)!important;}
-.filter-bar input,.filter-bar select,.field input,.field select,.field textarea{background:#FDFBF6!important;border-color:#D8CFBE!important;color:#302D23!important;}
-th{background:#EAE3D6!important;color:#655D4D!important;}
-td{border-color:#E7DFD1!important;}
-.filter-btn{background:#E9E2D4!important;border-color:#D8CFBE!important;color:#514A3B!important;}
-.filter-btn.active{background:#383B2D!important;color:#F7F1E5!important;border-color:#383B2D!important;}
-.menu-workspace-tabs{background:#E4DDCF!important;border-color:#D8CFBE!important;}
-.menu-workspace-tabs button.is-active{background:#F8F5ED!important;color:#3B3D2F!important;}
-#page-inventory .page-scroll{background:transparent!important;}
-#page-inventory .inv-wrap,#page-inventory .inv-wrap.inv-workspace{background:#EEE9DE!important;color:#302D23!important;}
-#page-inventory .inv-page-heading,#page-inventory .inv-page-content .modal-head h3{color:#302D23!important;}
-#page-inventory .recipe-browser-left,#page-inventory .recipe-browser-right,
-#page-inventory .recipe-product-card,#page-inventory .recipe-detail-head,
-#page-inventory .inv-workspace-tools{background:#F8F5ED!important;border-color:#DDD4C3!important;}
-#page-inventory .recipe-product-card.active{background:#EAE5D8!important;border-color:#C9B99D!important;}
-#page-inventory .recipe-browser-head input,#page-inventory .recipe-browser-head select,
-#page-inventory .inv-workspace-tools input,#page-inventory .inv-workspace-tools select,
-#page-inventory .inv-modal-grid input,#page-inventory .inv-modal-grid select,
-#page-inventory .inv-modal-grid textarea{background:#FDFBF6!important;border-color:#D8CFBE!important;color:#302D23!important;}
-#page-inventory .inv-table th{background:#EAE3D6!important;color:#655D4D!important;}
-#page-inventory .inv-table td{border-color:#E7DFD1!important;}
-#page-inventory .inv-page-content .modal-foot{background:#EEE9DE!important;border-color:#DAD1C0!important;}
-.mobile-nav-toggle{background:#25271F!important;color:#F4D8A8!important;border-color:#45483B!important;}
-#app.sidebar-collapsed .topbar{width:80px!important;padding:18px 9px 14px!important;}
-#app.sidebar-collapsed{grid-template-columns:80px minmax(0,1fr)!important;}
-@media(max-width:900px){
- .topbar{width:min(292px,88vw)!important;padding:24px 16px 16px!important;box-shadow:18px 0 45px rgba(0,0,0,.25)!important;}
- .mobile-nav-toggle{box-shadow:0 4px 16px rgba(0,0,0,.16)!important;}
- .mobile-nav-backdrop{background:rgba(18,19,15,.62)!important;backdrop-filter:blur(2px);}
-}
-
-</style>
 </style>
 <style>
 /* ---------- Orders preparation workflow ---------- */
@@ -669,6 +585,52 @@ td{border-color:#edf0e9;line-height:1.45;}
  .filter-bar{gap:7px;}
  .filter-bar>*{max-width:100%;}
 }
+
+/* Preserve dashboard total-row separators from the previous stylesheet. */
+#dashboard-content table tr.total-row td{border-top:2px solid rgba(32,32,32,.45);padding-top:10px;}
+#dashboard-content table tr.total-row{font-weight:700;}
+/* Navigation information hierarchy: clearer section labels and flatter page list */
+.sidebar-nav{padding-top:4px!important;gap:11px!important;}
+.sidebar-nav>.nav-link.direct{
+  min-height:43px!important;margin:0 0 5px!important;padding:10px 12px!important;
+  border-radius:9px!important;font-size:13px!important;font-weight:750!important;
+}
+.sidebar-nav .nav-group{
+  position:relative!important;gap:2px!important;margin:8px 0 0!important;padding-top:9px!important;
+  border-top:1px solid var(--shell-border)!important;
+}
+.sidebar-nav .nav-group-toggle{
+  min-height:26px!important;padding:3px 8px!important;border-radius:6px!important;
+  background:transparent!important;box-shadow:none!important;
+  color:var(--shell-muted)!important;font-size:10px!important;font-weight:800!important;
+  letter-spacing:.11em!important;text-transform:uppercase!important;
+}
+.sidebar-nav .nav-group-toggle:hover{background:transparent!important;color:var(--shell-ink)!important;}
+.sidebar-nav .nav-group-toggle .nav-icon{display:none!important;}
+.sidebar-nav .nav-chevron{font-size:13px!important;}
+.sidebar-nav .nav-children{
+  display:none;gap:2px!important;padding:3px 0 2px 0!important;margin:0!important;
+  border:0!important;
+}
+.sidebar-nav .nav-group.expanded .nav-children{display:flex;}
+.sidebar-nav .nav-children .nav-link{
+  position:relative!important;min-height:36px!important;padding:8px 10px 8px 14px!important;
+  margin:0!important;border-radius:7px!important;font-size:12.5px!important;font-weight:550!important;
+}
+.sidebar-nav .nav-children .nav-link:before{
+  content:""!important;display:block!important;width:4px!important;height:4px!important;
+  flex:0 0 4px!important;border-radius:50%!important;background:var(--shell-border)!important;
+  margin:0 8px 0 1px!important;
+}
+.sidebar-nav .nav-children .nav-link.active:before{
+  width:6px!important;height:6px!important;flex-basis:6px!important;
+  background:#74865b!important;margin-left:0!important;
+}
+.sidebar-nav .nav-children .nav-label{font-size:12.5px!important;letter-spacing:0!important;}
+@media(max-width:900px){
+ .sidebar-nav{gap:8px!important;}
+ .sidebar-nav .nav-group{margin-top:6px!important;padding-top:8px!important;}
+}
 </style>
 </head>
 <body>
@@ -697,7 +659,7 @@ td{border-color:#edf0e9;line-height:1.45;}
     <nav class="tabs sidebar-nav" id="nav-tabs" aria-label="Main navigation">
       <button class="nav-link direct active" data-page="dashboard" data-permission="dashboard" title="Dashboard"><span class="nav-icon">▦</span><span class="nav-label">Dashboard</span></button>
       <section class="nav-group" data-group="operations">
-        <button class="nav-group-toggle" type="button" data-nav-group="operations" aria-expanded="true" title="Operations"><span class="nav-icon">▣</span><span class="nav-label">Operations</span><span class="nav-chevron">⌄</span></button>
+        <button class="nav-group-toggle" type="button" data-nav-group="operations" aria-expanded="true" title="Sales &amp; Operations"><span class="nav-icon">▣</span><span class="nav-label">Sales &amp; Operations</span><span class="nav-chevron">⌄</span></button>
         <div class="nav-children">
           <button class="nav-link" data-page="pos" data-permission="pos" title="POS"><span class="nav-label">POS</span></button>
           <button class="nav-link" data-page="grab" data-permission="grab" title="GrabFood"><span class="nav-label">GrabFood</span></button>
@@ -715,14 +677,14 @@ td{border-color:#edf0e9;line-height:1.45;}
         </div>
       </section>
       <section class="nav-group" data-group="menu">
-        <button class="nav-group-toggle" type="button" data-nav-group="menu" aria-expanded="true" title="Menu Management"><span class="nav-icon">☷</span><span class="nav-label">Menu Management</span><span class="nav-chevron">⌄</span></button>
+        <button class="nav-group-toggle" type="button" data-nav-group="menu" aria-expanded="true" title="Menu"><span class="nav-icon">☷</span><span class="nav-label">Menu</span><span class="nav-chevron">⌄</span></button>
         <div class="nav-children">
           <button class="nav-link" data-page="menu-products" data-permission="menu" title="Products & Add-ons"><span class="nav-label">Products &amp; Add-ons</span></button>
           <button class="nav-link" data-page="menu-recipes" data-permission="menu" title="Recipes & Costing"><span class="nav-label">Recipes &amp; Costing</span></button>
         </div>
       </section>
       <section class="nav-group" data-group="inventory">
-        <button class="nav-group-toggle" type="button" data-nav-group="inventory" aria-expanded="true" title="Inventory"><span class="nav-icon">⬡</span><span class="nav-label">Inventory</span><span class="nav-chevron">⌄</span></button>
+        <button class="nav-group-toggle" type="button" data-nav-group="inventory" aria-expanded="true" title="Stock"><span class="nav-icon">⬡</span><span class="nav-label">Stock</span><span class="nav-chevron">⌄</span></button>
         <div class="nav-children">
           <button class="nav-link" data-page="inventory-store" data-permission="inventory" title="Store Stock"><span class="nav-label">Store Stock</span></button>
           <button class="nav-link" data-page="inventory-warehouse" data-permission="inventory" title="Warehouse"><span class="nav-label">Warehouse</span></button>
