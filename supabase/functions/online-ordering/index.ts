@@ -10,14 +10,56 @@ const manilaDate=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Manila",yea
 const manilaTime=()=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Manila",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date());
 async function sha256(value:string){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function appValue(key:string){const {data,error}=await admin.from("app_data").select("value").eq("key",key).maybeSingle();if(error)throw error;return data?.value??null}
+async function getPaymentQr(provider:string){
+ const field=provider==="GCash QR"?"gcash":provider==="BPI QR"?"bpi":null;
+ if(!field)return "";
+ // Project only the selected QR value; hibi-settings also contains large base64 QR images.
+ const {data,error}=await admin.from("app_data").select("gcash:value->>gcashQrUrl,bpi:value->>bpiQrUrl").eq("key","hibi-settings").maybeSingle();
+ if(error)throw error;
+ return String(data?.[field]||"");
+}
 async function getMenuPayload(){
- const [menu,addons,settings,day]=await Promise.all([appValue("hibi-menu"),appValue("hibi-addons"),appValue("hibi-settings"),admin.rpc("hibi_business_day")]);
+ const [menu,addons,day,availabilityResult,recipeResult,balanceResult]=await Promise.all([
+  appValue("hibi-menu"),appValue("hibi-addons"),admin.rpc("hibi_business_day"),
+  admin.from("product_availability").select("product_id,status,business_date"),
+  admin.from("inventory_recipe_lines").select("recipe_type,product_id,product_size,item_id,quantity_per_unit,optional"),
+  admin.from("inventory_balances").select("item_id,quantity_on_hand")
+ ]);
  if(!menu||!Array.isArray(menu.products))throw new Error("The cafe menu is not available.");
+ if(availabilityResult.error)throw availabilityResult.error;
+ if(recipeResult.error)throw recipeResult.error;
+ if(balanceResult.error)throw balanceResult.error;
  const businessDate=day.data||manilaDate();
- const {data:availability,error}=await admin.from("product_availability").select("product_id,status,business_date");if(error)throw error;
- const sold=new Set((availability||[]).filter((x:any)=>x.status==="SoldOut").map((x:any)=>String(x.product_id)));
- const products=await Promise.all(menu.products.filter((p:any)=>p&&p.active!==false).map(async(p:any)=>{const sizes=p.sizes&&typeof p.sizes==="object"?p.sizes:{},sizeAvailability:any={};const checks=await Promise.all(Object.keys(sizes).map(async(size)=>{const {data,error}=await admin.rpc("hibi_inventory_variant_availability",{p_product_id:String(p.id),p_size:size,p_addon_ids:[],p_qty:1});if(error)throw error;const row=Array.isArray(data)?data[0]:data;return [size,row?.is_available!==false] as [string,boolean]}));for(const [size,available] of checks)sizeAvailability[size]=available;const allSizes=Object.keys(sizes);return {id:String(p.id),name:String(p.name||""),category:String(p.category||""),image:typeof p.image==="string"?p.image:"",sizes,isDrink:!!(p.isDrink??p.is_drink),sizeAvailability,soldOut:sold.has(String(p.id))||(allSizes.length>0&&allSizes.every(size=>sizeAvailability[size]===false))};}));
- return {businessDate,products,addons:Array.isArray(addons)?addons.filter((a:any)=>a&&a.active!==false).map((a:any)=>({id:String(a.id),name:String(a.name||""),price:Number(a.price)||0})):[],paymentQr:{gcash:typeof settings?.gcashQrUrl==="string"?settings.gcashQrUrl:"",bpi:typeof settings?.bpiQrUrl==="string"?settings.bpiQrUrl:""},cafe:{name:"Hibi Cafe",tagline:"Coffee. Always."}};
+ const sold=new Set((availabilityResult.data||[]).filter((x:any)=>x.status==="SoldOut").map((x:any)=>String(x.product_id)));
+ const balances=new Map((balanceResult.data||[]).map((x:any)=>[String(x.item_id),Number(x.quantity_on_hand)||0]));
+ const recipesByVariant=new Map<string,any[]>();
+ for(const line of recipeResult.data||[]){
+  if(line.recipe_type!=="product")continue;
+  const key=String(line.product_id)+"|"+String(line.product_size);
+  const group=recipesByVariant.get(key)||[];group.push(line);recipesByVariant.set(key,group);
+ }
+ const isVariantAvailable=(lines:any[])=>{
+  if(!lines.length)return true;
+  const needs=new Map<string,{quantity:number,optional:boolean}>();
+  for(const line of lines){
+   const id=String(line.item_id),old=needs.get(id)||{quantity:0,optional:true};
+   old.quantity+=Number(line.quantity_per_unit)||0;
+   old.optional=old.optional&&!!line.optional;
+   needs.set(id,old);
+  }
+  for(const [id,need] of needs){
+   const quantity=Math.max(need.quantity,0);
+   if(!need.optional&&quantity>0&&(balances.get(id)||0)<quantity)return false;
+  }
+  return true;
+ };
+ const products=menu.products.filter((p:any)=>p&&p.active!==false).map((p:any)=>{
+  const sizes=p.sizes&&typeof p.sizes==="object"?p.sizes:{},sizeAvailability:any={};
+  for(const size of Object.keys(sizes))sizeAvailability[size]=isVariantAvailable(recipesByVariant.get(String(p.id)+"|"+size)||[]);
+  const allSizes=Object.keys(sizes);
+  return {id:String(p.id),name:String(p.name||""),category:String(p.category||""),image:typeof p.image==="string"?p.image:"",sizes,isDrink:!!(p.isDrink??p.is_drink),sizeAvailability,soldOut:sold.has(String(p.id))||(allSizes.length>0&&allSizes.every(size=>sizeAvailability[size]===false))};
+ });
+ return {businessDate,products,addons:Array.isArray(addons)?addons.filter((a:any)=>a&&a.active!==false).map((a:any)=>({id:String(a.id),name:String(a.name||""),price:Number(a.price)||0})):[],cafe:{name:"Hibi Cafe",tagline:"Coffee. Always."}};
 }
 async function cashier(req:Request){
  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");if(!token)return {error:"Sign in to the POS first."};
@@ -33,6 +75,11 @@ Deno.serve(async(req:Request)=>{
  try{
   const body=await req.json(),action=clean(body?.action,30);
   if(action==="menu")return reply(await getMenuPayload());
+  if(action==="paymentQr"){
+   const provider=clean(body?.provider,20);
+   if(!["GCash QR","BPI QR"].includes(provider))return fail("Choose a valid QR payment method.");
+   return reply({qr:await getPaymentQr(provider)});
+  }
   if(action==="submit"){
    const name=clean(body?.customer?.name,100),phone=clean(body?.customer?.phone,30),note=clean(body?.customer?.note,300),pickupTime=clean(body?.customer?.pickupTime,5),serviceType=clean(body?.serviceType,20),provider=clean(body?.paymentProvider,20),reference=clean(body?.paymentReference,100),itemsInput=body?.items;
    if(name.length<1)return fail("Enter your name.");
@@ -42,7 +89,7 @@ Deno.serve(async(req:Request)=>{
    if(!["Cash","GCash QR","BPI QR"].includes(provider))return fail("Choose a valid payment method.");
    if(!Array.isArray(itemsInput)||itemsInput.length<1||itemsInput.length>40)return fail("Your cart is empty or too large.");
    
-   const catalog=await getMenuPayload();if(provider!=="Cash"&&!(provider==="GCash QR"?catalog.paymentQr.gcash:catalog.paymentQr.bpi))return fail("This QR payment method is not configured yet. Please choose Cash or contact the cafe.");const productById=new Map(catalog.products.map((p:any)=>[String(p.id),p])),addonById=new Map(catalog.addons.map((a:any)=>[String(a.id),a]));
+   const catalog=await getMenuPayload();if(provider!=="Cash"&&!(await getPaymentQr(provider)))return fail("This QR payment method is not configured yet. Please choose Cash or contact the cafe.");const productById=new Map(catalog.products.map((p:any)=>[String(p.id),p])),addonById=new Map(catalog.addons.map((a:any)=>[String(a.id),a]));
    const items:any[]=[];let subtotal=0;
    for(const raw of itemsInput){
     const product=productById.get(clean(raw?.productId,100)) as any;if(!product||product.soldOut)return fail("One of the items is unavailable. Refresh the menu and try again.");
