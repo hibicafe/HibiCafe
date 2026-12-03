@@ -635,8 +635,8 @@ td{border-color:#edf0e9;line-height:1.45;}
         <button class="nav-group-toggle" type="button" data-nav-group="reports" aria-expanded="true" title="Reports"><span class="nav-icon">▤</span><span class="nav-label">Reports</span><span class="nav-chevron">⌄</span></button>
         <div class="nav-children">
           <button class="nav-link" data-page="reports-daily" data-permission="reports" title="Daily"><span class="nav-label">Daily</span></button>
-          <button class="nav-link" data-page="reports-monthly" data-permission="reports" title="Monthly"><span class="nav-label">Monthly</span></button>
-          <button class="nav-link" data-page="reports-yearly" data-permission="reports" title="Yearly"><span class="nav-label">Yearly</span></button>
+          <button class="nav-link" data-page="reports-monthly" data-permission="reports" data-superuser-only="true" title="Monthly"><span class="nav-label">Monthly</span></button>
+          <button class="nav-link" data-page="reports-yearly" data-permission="reports" data-superuser-only="true" title="Yearly"><span class="nav-label">Yearly</span></button>
         </div>
       </section>
       <section class="nav-group" data-group="menu">
@@ -651,8 +651,8 @@ td{border-color:#edf0e9;line-height:1.45;}
         <div class="nav-children">
           <button class="nav-link" data-page="inventory-store" data-permission="inventory" title="Store Stock"><span class="nav-label">Store Stock</span></button>
           <button class="nav-link" data-page="inventory-warehouse" data-permission="inventory" title="Warehouse"><span class="nav-label">Warehouse</span></button>
-          <button class="nav-link" data-page="inventory-movements" data-permission="inventory" title="Movement History"><span class="nav-label">Movement History</span></button>
-          <button class="nav-link" data-page="inventory-counts" data-permission="inventory" title="Stock Count History"><span class="nav-label">Stock Count History</span></button>
+          <button class="nav-link" data-page="inventory-movements" data-permission="inventory" data-superuser-only="true" title="Movement History"><span class="nav-label">Movement History</span></button>
+          <button class="nav-link" data-page="inventory-counts" data-permission="inventory" data-superuser-only="true" title="Stock Count History"><span class="nav-label">Stock Count History</span></button>
           <button class="nav-link" data-page="inventory-categories" data-permission="inventory" data-superuser-only="true" title="Categories"><span class="nav-label">Categories</span></button>
         </div>
       </section>
@@ -2210,7 +2210,12 @@ document.getElementById('nav-tabs').addEventListener('click',(e)=>{
   const groupBtn=e.target.closest('button[data-nav-group]');
   if(groupBtn){
     const group=groupBtn.closest('.nav-group');
-    if(document.getElementById('app')?.classList.contains('sidebar-collapsed')) document.getElementById('app').classList.remove('sidebar-collapsed');
+    if(document.getElementById('app')?.classList.contains('sidebar-collapsed')){
+      document.getElementById('app').classList.remove('sidebar-collapsed');
+      setNavigationGroup(group.dataset.group,true);
+      persistNavigationState();
+      return;
+    }
     const expanded=!group.classList.contains('expanded');
     setNavigationGroup(group.dataset.group,expanded);
     persistNavigationState();
@@ -2223,7 +2228,7 @@ document.getElementById('nav-tabs').addEventListener('click',(e)=>{
 document.getElementById('sidebar-collapse-toggle')?.addEventListener('click',()=>{
   const app=document.getElementById('app');app.classList.toggle('sidebar-collapsed');persistNavigationState();
 });
-document.getElementById('mobile-nav-toggle')?.addEventListener('click',()=>document.getElementById('app')?.classList.add('mobile-nav-open'));
+document.getElementById('mobile-nav-toggle')?.addEventListener('click',()=>{const app=document.getElementById('app');app?.classList.remove('sidebar-collapsed');app?.classList.add('mobile-nav-open');});
 document.getElementById('sidebar-overlay')?.addEventListener('click',()=>document.getElementById('app')?.classList.remove('mobile-nav-open'));
 function goToPage(requestedPage){
   let pageId=requestedPage;
@@ -2241,7 +2246,7 @@ function goToPage(requestedPage){
   else if(pageId==='admin-settings')route='settings';
   const permissionMap={'shifts':'expenses','menu-products':'menu','menu-recipes':'menu','inventory-store':'inventory','inventory-warehouse':'inventory','inventory-movements':'inventory','inventory-counts':'inventory','inventory-categories':'inventory','admin-audit':'audit','admin-settings':'settings'};
   const requiredPermission=permissionMap[pageId]||(route==='grab'?'grab':route);
-  if(!can(requiredPermission) || (pageId==='admin-audit'&&!isSuperuser()) || (pageId==='inventory-categories'&&!isSuperuser())){toast('You do not have access to this section.');return;}
+  if(!can(requiredPermission) || (['admin-audit','inventory-categories','inventory-movements','inventory-counts','reports-monthly','reports-yearly'].includes(pageId)&&!isSuperuser())){toast('You do not have access to this section.');return;}
   document.querySelectorAll('#nav-tabs button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===pageId));
   const activeButton=document.querySelector('#nav-tabs button[data-page="'+pageId+'"]');
   const activeGroup=activeButton?.closest('.nav-group');
