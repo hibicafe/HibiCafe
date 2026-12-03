@@ -16,7 +16,7 @@ const displayUnit=item=>unitLabel(purchaseUnit(item));
 const formatBalance=item=>{const qty=item.quantity_on_hand/purchaseFactor(item);return fmt(qty)+' '+unitLabelForQty(purchaseUnit(item),qty)};
 const standardFactor=(purchase,consumption)=>{const p=purchaseOptions.find(x=>x[0]===purchase),c=consumptionOptions.find(x=>x[0]===consumption);if(!p||!c||p[2]!==c[2]||p[3]===null)return null;const base={mass:{g:1,kg:1000},volume:{ml:1,L:1000},count:{pc:1}}[p[2]];return base[purchase]/base[consumption]};
 let rows=[],cats=[],filter='all',query='',stockFilter='all',sortColumn='name',sortDirection='asc';
-let currentInventoryView='overview';
+let currentInventoryView='overview',currentWorkspace='inventory';
 function root(){return $('inventory-content');}
 function inventoryTabBar(){return '';}
 function bindInventoryTabs(){}
@@ -38,6 +38,7 @@ function openInventoryView(content,active='movement',hostOverride=null,section='
  if(section==='menu')bindMenuWorkspaceTabs(host);else bindInventoryTabs();
 }
 function closeInventoryView(){
+ if(currentWorkspace==='menu'){currentWorkspace='menu';if(typeof renderMenuMgmt==='function')renderMenuMgmt();return;}
  if(currentInventoryView==='movement'||currentInventoryView==='movements')historyModal();
  else if(currentInventoryView==='counts')stockCountHistoryModal();
  else if(currentInventoryView==='warehouse')warehouseModal();
@@ -785,6 +786,7 @@ function recipeCostingViewCss(){
  document.head.appendChild(st);
 }
 async function recipeModal(){
+ currentWorkspace='menu';currentInventoryView='recipes';
  css();recipeCostingViewCss();
  if(!isSuperuser()){toast('Only superusers can manage recipes.');return}
  try{await load()}catch(err){console.error('Could not load ingredients for recipe costing:',err);toast('Could not load inventory ingredients: '+(err?.message||'database error'));return}
@@ -874,7 +876,7 @@ async function recipeModal(){
 }
 let inventoryRealtime=null;
 window.renderInventoryPage=()=>{
- currentInventoryView='overview';
+ currentWorkspace='inventory';currentInventoryView='overview';
  if(!inventoryRealtime&&supabaseClient){inventoryRealtime=supabaseClient.channel('hibi-inventory-live').on('postgres_changes',{event:'*',schema:'public',table:'inventory_balances'},()=>load().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'inventory_items'},()=>load().catch(console.error)).subscribe()}
  return load().catch(e=>{console.error(e);toast('Could not load inventory: '+e.message)});
 };
