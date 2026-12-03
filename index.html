@@ -772,6 +772,84 @@ td{border-color:#edf0e9;line-height:1.45;}
   #app .topbar-right{align-items:stretch!important;}
   #app .mobile-nav-backdrop{background:rgba(0,0,0,.42)!important;}
 }
+
+/* Sidebar refinements: hierarchy, compact mode and account/status footer */
+@media(min-width:901px){
+  #app{grid-template-columns:264px minmax(0,1fr)!important;transition:grid-template-columns .18s ease;}
+  #app.sidebar-collapsed{grid-template-columns:76px minmax(0,1fr)!important;}
+  #app .topbar{width:264px!important;min-width:264px!important;position:relative!important;}
+  #app.sidebar-collapsed .topbar{width:76px!important;min-width:76px!important;padding:18px 9px 14px!important;}
+  #app .sidebar-toggle{
+    display:grid!important;place-items:center!important;align-self:flex-end!important;
+    width:30px!important;height:30px!important;margin:-7px 2px -7px 0!important;
+    border:1px solid #4a4c4e!important;border-radius:8px!important;
+    background:#303234!important;color:#e4e6eb!important;font-size:20px!important;
+    line-height:1!important;cursor:pointer!important;
+  }
+  #app .sidebar-toggle:hover{background:#414345!important;}
+  #app.sidebar-collapsed .sidebar-toggle{align-self:center!important;transform:rotate(180deg)!important;margin:0!important;}
+  #app.sidebar-collapsed .brand{justify-content:center!important;padding-left:0!important;padding-right:0!important;}
+  #app.sidebar-collapsed .brand>div:not(.mark),
+  #app.sidebar-collapsed .nav-label,#app.sidebar-collapsed .nav-chevron,
+  #app.sidebar-collapsed .topbar-right .cashier-pill,
+  #app.sidebar-collapsed .topbar-right .user-menu-btn,
+  #app.sidebar-collapsed .topbar-right .clock,
+  #app.sidebar-collapsed .topbar-right #db-status-chip span:last-child{display:none!important;}
+  #app.sidebar-collapsed .sidebar-nav button{justify-content:center!important;padding:0 5px!important;}
+  #app.sidebar-collapsed .sidebar-nav .nav-children{display:none!important;}
+  #app.sidebar-collapsed .topbar-right{align-items:center!important;padding-left:0!important;padding-right:0!important;}
+  #app.sidebar-collapsed .topbar-right #db-status-chip{width:36px!important;height:36px!important;padding:0!important;}
+}
+#app .sidebar-nav>.nav-link.direct{
+  min-height:44px!important;height:44px!important;font-size:14.5px!important;font-weight:750!important;
+  padding:0 13px!important;margin-bottom:5px!important;
+}
+#app .sidebar-nav .nav-group-toggle{
+  min-height:34px!important;height:34px!important;font-size:12px!important;
+  font-weight:800!important;letter-spacing:.075em!important;
+}
+#app .sidebar-nav .nav-children .nav-link{
+  min-height:35px!important;height:35px!important;font-size:12.5px!important;font-weight:500!important;
+  padding-left:17px!important;
+}
+#app .sidebar-nav .nav-children .nav-link .nav-label{font-size:12.5px!important;}
+#app .topbar-right{
+  margin-top:auto!important;display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;gap:9px!important;padding:14px 2px 2px!important;
+  border-top:1px solid var(--hibi-sidebar-border)!important;
+}
+#app .topbar-right #db-status-chip{
+  width:100%!important;min-height:38px!important;padding:8px 11px!important;
+  justify-content:flex-start!important;gap:9px!important;border-radius:9px!important;
+  font-size:11px!important;letter-spacing:.02em!important;
+}
+#app .topbar-right #db-status-chip:after{
+  content:"";width:7px;height:7px;border-radius:50%;margin-left:auto;
+  background:currentColor;opacity:.75;
+}
+#app .topbar-right .cashier-pill{
+  display:flex!important;align-items:center!important;min-height:40px!important;
+  padding:8px 11px!important;border:1px solid #414345!important;border-radius:9px!important;
+  background:#2e3032!important;color:#e4e6eb!important;font-size:12px!important;
+  font-weight:600!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+#app .topbar-right .user-menu-btn{
+  width:100%!important;min-height:39px!important;padding:9px 11px!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  border:1px solid #59413b!important;border-radius:9px!important;
+  background:#382d2b!important;color:#f0c2b9!important;font-size:12px!important;
+  font-weight:700!important;text-align:left!important;
+}
+#app .topbar-right .user-menu-btn:hover{background:#493532!important;color:#fff!important;}
+#app .topbar-right .clock{padding:2px 3px!important;font-variant-numeric:tabular-nums!important;}
+@media(max-width:900px){
+  #app .sidebar-toggle{display:grid!important;place-items:center!important;align-self:flex-end!important;width:32px!important;height:32px!important;border:1px solid #4a4c4e!important;border-radius:8px!important;background:#303234!important;color:#fff!important;}
+  #app.sidebar-collapsed .brand>div:not(.mark),#app.sidebar-collapsed .nav-label,#app.sidebar-collapsed .nav-chevron,
+  #app.sidebar-collapsed .topbar-right .cashier-pill,#app.sidebar-collapsed .topbar-right .user-menu-btn,
+  #app.sidebar-collapsed .topbar-right .clock,#app.sidebar-collapsed .topbar-right #db-status-chip span:last-child{display:revert!important;}
+  #app .topbar-right #db-status-chip{width:100%!important;min-height:38px!important;}
+  #app .topbar-right .cashier-pill,#app .topbar-right .user-menu-btn{width:100%!important;}
+}
 </style>
 </head>
 <body>
@@ -798,7 +876,7 @@ td{border-color:#edf0e9;line-height:1.45;}
     </div>
     <button class="sidebar-toggle" id="sidebar-collapse-toggle" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><span aria-hidden="true">‹</span></button>
     <nav class="tabs sidebar-nav" id="nav-tabs" aria-label="Main navigation">
-      <button class="nav-link direct active" data-page="dashboard" data-permission="dashboard" title="Dashboard"><span class="nav-icon">▦</span><span class="nav-label">Dashboard</span></button>
+      <button class="nav-link direct active" data-page="dashboard" data-permission="dashboard" title="Dashboard"><span class="nav-label">Dashboard</span></button>
       <section class="nav-group" data-group="operations">
         <button class="nav-group-toggle" type="button" data-nav-group="operations" aria-expanded="true" title="Sales &amp; Operations"><span class="nav-icon">▣</span><span class="nav-label">Sales &amp; Operations</span><span class="nav-chevron">⌄</span></button>
         <div class="nav-children">
