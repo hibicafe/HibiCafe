@@ -25,7 +25,8 @@ function menuWorkspaceTabs(active){
 }
 function bindMenuWorkspaceTabs(host){
  host.querySelectorAll('[data-menu-workspace-tab]').forEach(b=>b.onclick=()=>{
-  if(b.dataset.menuWorkspaceTab==='recipes')recipeModal();
+  if(typeof goToPage==='function')goToPage(b.dataset.menuWorkspaceTab==='recipes'?'menu-recipes':'menu-products');
+  else if(b.dataset.menuWorkspaceTab==='recipes')recipeModal();
   else if(typeof renderMenuMgmt==='function')renderMenuMgmt();
  });
 }
@@ -786,6 +787,7 @@ function recipeCostingViewCss(){
 async function recipeModal(){
  css();recipeCostingViewCss();
  if(!isSuperuser()){toast('Only superusers can manage recipes.');return}
+ try{await load()}catch(err){console.error('Could not load ingredients for recipe costing:',err);toast('Could not load inventory ingredients: '+(err?.message||'database error'));return}
  const products=Array.isArray(MENU?.products)?MENU.products:[],addons=Array.isArray(ADDONS)?ADDONS:[];
  const targets='<option value="">Choose…</option>'+products.filter(p=>p.active!==false).flatMap(p=>Object.keys(p.sizes||{}).map(s=>'<option value="'+esc(p.id)+'|'+esc(s)+'">'+esc(p.name)+' · '+esc(s)+'</option>')).join('')+addons.filter(a=>a.active!==false).map(a=>'<option value="addon|'+esc(a.id)+'">Add-on · '+esc(a.name)+'</option>').join('');
  openInventoryView('<div class="modal-head"><h3>Recipes &amp; costing</h3><div class="msub">Set ingredient quantities per drink size or add-on. Costs are calculated from each ingredient’s latest purchase price and pack conversion.</div></div><div class="modal-body"><div class="recipe-browser"><aside class="recipe-browser-left"><div class="recipe-browser-head"><strong>Menu products</strong><input id="recipe-product-search" placeholder="Search products…" aria-label="Search products"><select id="recipe-category-filter"><option value="all">All categories</option></select></div><div class="recipe-product-list" id="recipe-product-list"></div></aside><section class="recipe-browser-right"><div class="recipe-detail-head" id="recipe-detail-head"><div class="recipe-empty">Select a product from the list to manage its recipe.</div></div><div class="recipe-detail-body"><div class="recipe-size-tabs" id="recipe-size-tabs"></div><select id="recipe-target" style="display:none" aria-hidden="true">'+targets+'</select><div id="recipe-editor"><div class="recipe-empty">Choose a product or add-on to begin.</div></div></div></section></div></div><div class="modal-foot"><button class="btn btn-primary" id="recipe-save">Save recipe</button></div>', 'recipes', $('menu-content'), 'menu');
