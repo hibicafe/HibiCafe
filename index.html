@@ -1449,7 +1449,7 @@ async function openIngredientStockDetails(pr,initialSize=null){
       const status=onHand<=0?'Out of stock':(min>0&&onHand<=min?'Low stock':'In stock');
       const cls=onHand<=0?'out':(min>0&&onHand<=min?'low':'ok');
       return {id,item,line,onHand,warehouseQty,status,cls};
-    }).sort((a,b)=>({out:0,low:1,ok:2}[a.cls]-({out:0,low:1,ok:2}[b.cls])||String(a.item?.name||'').localeCompare(String(b.item?.name||'')));
+    }).sort((a,b)=>({out:0,low:1,ok:2}[a.cls] - {out:0,low:1,ok:2}[b.cls]) || String(a.item?.name||'').localeCompare(String(b.item?.name||'')));
     const selector=sizes.length>1?'<label class="ingredient-stock-size-label">Recipe size <select id="ingredient-stock-size">'+sizes.map(x=>'<option value="'+escAttr(x)+'" '+(x===selectedSize?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>':'';
     const table=rows.length?'<div class="ingredient-stock-table-wrap"><table class="ingredient-stock-table"><thead><tr><th>Ingredient</th><th>Store stock</th><th>Warehouse stock</th><th>Status</th></tr></thead><tbody>'+rows.map(x=>{
       const item=x.item,qtyUnit=unit(item),storeQty=fmtQty(unitQty(item,x.onHand)),whQty=fmtQty(unitQty(item,x.warehouseQty));
