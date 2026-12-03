@@ -631,6 +631,14 @@ td{border-color:#edf0e9;line-height:1.45;}
  .sidebar-nav{gap:8px!important;}
  .sidebar-nav .nav-group{margin-top:6px!important;padding-top:8px!important;}
 }
+
+/* Text-only sidebar: remove decorative glyphs and marker dots for a cleaner list */
+.sidebar-nav .nav-icon{display:none!important;}
+.sidebar-nav button{gap:0!important;}
+.sidebar-nav .nav-group-toggle{padding-left:10px!important;}
+.sidebar-nav .nav-children .nav-link:before{display:none!important;content:none!important;}
+.sidebar-nav .nav-children .nav-link{padding-left:18px!important;}
+.sidebar-nav .nav-link.direct{padding-left:14px!important;}
 </style>
 </head>
 <body>
