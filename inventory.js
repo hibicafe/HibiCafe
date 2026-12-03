@@ -20,22 +20,16 @@ let currentInventoryView='overview',currentWorkspace='inventory';
 function root(){return $('inventory-content');}
 function inventoryTabBar(){return '';}
 function bindInventoryTabs(){}
-function menuWorkspaceTabs(active){
- return '<nav class="menu-workspace-tabs" aria-label="Menu Management pages"><button type="button" class="'+(active==='products'?'is-active':'')+'" data-menu-workspace-tab="products">Products &amp; Add-ons</button><button type="button" class="'+(active==='recipes'?'is-active':'')+'" data-menu-workspace-tab="recipes">Recipes &amp; Costing</button></nav>';
-}
-function bindMenuWorkspaceTabs(host){
- host.querySelectorAll('[data-menu-workspace-tab]').forEach(b=>b.onclick=()=>{
-  if(typeof goToPage==='function')goToPage(b.dataset.menuWorkspaceTab==='recipes'?'menu-recipes':'menu-products');
-  else if(b.dataset.menuWorkspaceTab==='recipes')recipeModal();
-  else if(typeof renderMenuMgmt==='function')renderMenuMgmt();
- });
-}
 function openInventoryView(content,active='movement',hostOverride=null,section='inventory'){
  const host=hostOverride||root();if(!host)return;
- const heading=(content.match(/<h3>(.*?)<\/h3>/i)||[])[1]||'Inventory workspace';
+ const parsed=document.createElement('div');parsed.innerHTML=content;
+ const head=parsed.querySelector('.modal-head');
+ const heading=head?.querySelector('h3')?.innerHTML||'Inventory';
+ const subtitle=head?.querySelector('.msub')?.innerHTML||'';
+ head?.remove();
  const crumb=section==='menu'?'MENU MANAGEMENT':'INVENTORY';
- host.innerHTML='<div class="inv-wrap inv-workspace"><div class="inv-workspace-top"><div class="inv-crumb">'+crumb+'</div><div class="inv-page-heading">'+heading+'</div></div>'+(section==='menu'?menuWorkspaceTabs(active):inventoryTabBar(active))+'<div class="inv-page-content">'+content+'</div></div>';
- if(section==='menu')bindMenuWorkspaceTabs(host);else bindInventoryTabs();
+ host.innerHTML='<div class="inv-wrap inv-workspace"><div class="inv-workspace-top"><div class="inv-crumb">'+crumb+'</div><div class="inv-page-heading">'+heading+'</div>'+(subtitle?'<div class="inv-page-subtitle">'+subtitle+'</div>':'')+'</div>'+(section==='menu'?'':inventoryTabBar(active))+'<div class="inv-page-content">'+parsed.innerHTML+'</div></div>';
+ bindInventoryTabs();
 }
 function closeInventoryView(){
  if(currentWorkspace==='menu'){currentWorkspace='menu';if(typeof renderMenuMgmt==='function')renderMenuMgmt();return;}
@@ -50,7 +44,7 @@ function css(){if($('inventory-css'))return;const st=document.createElement('sty
  .inv-workspace-tools input,.inv-workspace-tools select{min-height:39px;padding:9px 11px;border:1px solid #dfe3d9;border-radius:8px;background:#fff;min-width:150px}
  .inv-workspace-tools input[type=date]{min-width:145px}.inv-result-count{font-size:11px;color:#858a7f;margin-left:auto}
  .inv-wrap.inv-workspace{max-width:none;width:100%;box-sizing:border-box;padding:24px 30px 40px;background:#F8F9F6;min-height:100%;overflow:visible}
- .inv-workspace-top{margin-bottom:15px}.inv-workspace-top .inv-crumb{font-size:10px;letter-spacing:.12em;font-weight:800;color:#8a907f}.inv-page-heading{font-size:24px;font-weight:750;letter-spacing:-.03em;color:#30372a;margin-top:5px}
+ .inv-workspace-top{margin-bottom:15px}.inv-workspace-top .inv-page-subtitle{font-size:13px;color:#777;line-height:1.5;margin-top:5px;max-width:900px}.inv-workspace-top .inv-crumb{font-size:10px;letter-spacing:.12em;font-weight:800;color:#8a907f}.inv-page-heading{font-size:24px;font-weight:750;letter-spacing:-.03em;color:#30372a;margin-top:5px}
  .inv-tabs{display:flex;align-items:center;gap:5px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid #dfe4d9;margin:0 0 20px;padding:0 2px;scrollbar-width:thin}
  .inv-tab{appearance:none;border:0;border-bottom:3px solid transparent;background:transparent;color:#73796c;padding:12px 16px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;margin-bottom:-1px}
  .inv-tab:hover{color:#303a28;background:#f1f4ed}.inv-tab.active{color:#35422b;border-bottom-color:#596b43}

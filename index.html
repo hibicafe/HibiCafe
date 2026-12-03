@@ -258,7 +258,7 @@ nav.tabs{margin:0;width:100%;display:flex;flex-direction:column;align-items:cent
 nav.tabs button{width:76px;min-height:61px;padding:8px 4px;border-radius:12px;background:transparent;color:#A7A7A3;font-weight:600;font-size:10px;line-height:1.1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;transition:.16s;}
 nav.tabs button::before{font-size:18px;line-height:1;opacity:.9;}
 nav.tabs button[data-page="pos"]::before{content:"⌂";} nav.tabs button[data-page="grab"]::before{content:"◈";} nav.tabs button[data-page="orders"]::before{content:"▤";}
-nav.tabs button[data-page="expenses"]::before{content:"↘";} nav.tabs button[data-page="shifts"]::before{content:"⇄";} nav.tabs button[data-page="dashboard"]::before{content:"▥";}
+nav.tabs button[data-page="expenses"]::before{content:"↘";} nav.tabs button[data-page="shifts"]::before{content:"⇄";}
 nav.tabs button[data-page="reports"]::before{content:"▦";} nav.tabs button[data-page="monthly-performance"]::before{content:"◫";} nav.tabs button[data-page="menu"]::before{content:"☷";}
 nav.tabs button[data-page="audit"]::before{content:"◉";} nav.tabs button[data-page="settings"]::before{content:"⚙";}
 nav.tabs button:hover{background:#303030;color:#fff;} nav.tabs button.active{background:var(--caramel);color:#fff;box-shadow:0 8px 18px rgba(242,140,40,.18);}
@@ -903,7 +903,7 @@ td{border-color:#edf0e9;line-height:1.45;}
         </div>
       </section>
       <section class="nav-group" data-group="inventory">
-        <button class="nav-group-toggle" type="button" data-nav-group="inventory" aria-expanded="true" title="Stock"><span class="nav-icon">⬡</span><span class="nav-label">Stock</span><span class="nav-chevron">⌄</span></button>
+        <button class="nav-group-toggle" type="button" data-nav-group="inventory" aria-expanded="true" title="Inventory"><span class="nav-icon">⬡</span><span class="nav-label">Inventory</span><span class="nav-chevron">⌄</span></button>
         <div class="nav-children">
           <button class="nav-link" data-page="inventory-store" data-permission="inventory" title="Store Stock"><span class="nav-label">Store Stock</span></button>
           <button class="nav-link" data-page="inventory-warehouse" data-permission="inventory" title="Warehouse"><span class="nav-label">Warehouse</span></button>
@@ -4541,10 +4541,6 @@ function renderMenuMgmt(){
       </div>
     </div>
     ${menuReorderMode?`<div class="reorder-toolbar"><div><strong>Rearrange menu items</strong><p>Drag items within each category, then save your new order.</p></div><span style="font-size:11px;color:#777;">Changes are not saved until you choose Save Order.</span></div>`:''}
-    <nav class="menu-workspace-tabs" aria-label="Menu Management pages">
-      <button type="button" class="is-active" data-menu-workspace-tab="products">Products &amp; Add-ons</button>
-      <button type="button" data-menu-workspace-tab="recipes">Recipes &amp; Costing</button>
-    </nav>
     <div id="menu-categories"></div>
     <div class="card" style="padding:18px 20px;margin-top:18px;">
       <div class="page-title" style="margin-bottom:10px;">
@@ -4554,11 +4550,6 @@ function renderMenuMgmt(){
       <div id="addon-mgmt-list"></div>
     </div>
   `;
-  el.querySelectorAll('[data-menu-workspace-tab]').forEach(b=>b.onclick=()=>{
-    if(typeof goToPage==='function')goToPage(b.dataset.menuWorkspaceTab==='recipes'?'menu-recipes':'menu-products');
-    else if(b.dataset.menuWorkspaceTab==='recipes')window.renderMenuRecipesPage?.();
-    else renderMenuMgmt();
-  });
   document.getElementById('quick-availability-menu-btn').onclick = openAvailabilityModal;
   const startReorderBtn=document.getElementById('start-menu-reorder-btn');
   if(startReorderBtn) startReorderBtn.onclick=()=>{menuReorderSnapshot=MENU.products.map(p=>({...p,sizes:{...p.sizes},grabPrices:{...(p.grabPrices||{})}}));menuReorderMode=true;renderMenuMgmt();};
@@ -4930,7 +4921,14 @@ async function renderAuditLog(){
     document.getElementById('audit-rows').innerHTML=filtered.length?filtered.map(x=>`<tr><td>${esc(new Date(x.created_at).toLocaleString('en-PH',{timeZone:'Asia/Manila'}))}</td><td>${esc(x.username||'')}</td><td><b>${esc(x.action||'')}</b></td><td>${esc((x.entity_type||'')+(x.entity_id?': '+x.entity_id:''))}</td><td>${esc(x.reason||'')}</td><td><code style="font-size:11px;white-space:pre-wrap;">${esc(typeof x.details==='string'?x.details:JSON.stringify(x.details||{}))}</code></td></tr>`).join(''):`<tr><td colspan="6"><div class="empty-state">No audit entries match these filters.</div></td></tr>`;
   };
   try{
-    const rows=await posGetAll('/rest/v1/audit_logs?select=*&order=created_at.desc,id.desc');
+    if(!supabaseClient)throw new Error('Database client is unavailable. Sign out and sign in again.');
+    const rows=[];const pageSize=1000;
+    for(let offset=0;;offset+=pageSize){
+      const {data,error}=await supabaseClient.from('audit_logs').select('*').order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+pageSize-1);
+      if(error)throw new Error(error.message||'The database rejected the audit-log request.');
+      const page=data||[];rows.push(...page);
+      if(page.length<pageSize)break;
+    }
     const actions=[...new Set(rows.map(x=>x.action).filter(Boolean))].sort();
     const entities=[...new Set(rows.map(x=>x.entity_type).filter(Boolean))].sort();
     document.getElementById('audit-action').innerHTML='<option value="">All actions</option>'+actions.map(x=>`<option value="${escAttr(x)}">${esc(x)}</option>`).join('');
@@ -4939,7 +4937,7 @@ async function renderAuditLog(){
     document.getElementById('audit-clear').onclick=()=>{['audit-from','audit-to','audit-user','audit-search'].forEach(id=>document.getElementById(id).value='');document.getElementById('audit-action').value='';document.getElementById('audit-entity').value='';renderRows(rows);};
     document.getElementById('audit-refresh').onclick=renderAuditLog;
     renderRows(rows);
-  }catch(e){ console.error(e); document.getElementById('audit-rows').innerHTML=`<tr><td colspan="6"><div class="empty-state">Could not load audit log.</div></td></tr>`; }
+  }catch(e){ console.error(e); document.getElementById('audit-rows').innerHTML=`<tr><td colspan="6"><div class="empty-state">Could not load audit log: ${esc(e.message||e)}</div></td></tr>`; }
 }
 
 /* ============================================================
