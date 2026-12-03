@@ -506,6 +506,95 @@ details[open]>:not(summary){animation:details-in var(--motion-normal) var(--moti
 <style>
 .service-type-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.service-type-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;min-height:112px;padding:15px;border:1.5px solid #E1E1DB;border-radius:13px;background:#fff;color:#292929;transition:.15s}.service-type-card:hover{border-color:#F0B16F;background:#FFFCF7}.service-type-card.selected{border-color:var(--caramel);background:#FFF4E8;box-shadow:0 0 0 2px rgba(242,140,40,.12)}.service-type-card .service-icon{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#F0F0EC;font-size:19px}.service-type-card.selected .service-icon{background:var(--caramel);color:#fff}.service-type-card strong{font-size:14px}.service-type-card small{font-size:11px;color:#8A8A83;line-height:1.35}.service-type-card .service-selected-mark{margin-left:auto;font-size:10px;font-weight:800;color:var(--caramel-dark)}.service-type-card .service-card-top{display:flex;align-items:center;width:100%;gap:8px}.reorder-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;margin-bottom:12px;border:1px solid #E4E4DF;border-radius:12px;background:#fff}.reorder-toolbar p{margin:3px 0 0;font-size:12px;color:#85857F}.mgmt-row.reorder-enabled{border:1px dashed #D2D2CB;border-radius:10px;margin:6px 0;background:#fff;cursor:grab}.mgmt-row.dragging{opacity:.42}.mgmt-row.drop-target{border-color:var(--caramel);background:#FFF4E8}.reorder-handle{display:none;flex:0 0 34px;width:34px;height:38px;align-items:center;justify-content:center;border-radius:8px;background:#F0F0EC;color:#686862;font-size:20px;cursor:grab}.reorder-enabled .reorder-handle{display:flex}@media(max-width:720px){.service-type-card{min-height:104px;padding:12px}.service-type-cards{gap:8px}.reorder-toolbar{align-items:flex-start}.reorder-toolbar .btn{min-height:42px}}
 </style>
+<style id="hibi-navigation-redesign">
+/* Hibi Cafe POS — unified sidebar shell and page system */
+:root{--shell-bg:#f5f6f3;--shell-border:#e6e8e1;--shell-ink:#292d25;--shell-muted:#73796d;--shell-active:#edf2e8;}
+#app{display:grid!important;grid-template-columns:256px minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100dvh;overflow:hidden;background:var(--shell-bg);}
+.topbar{grid-column:1;grid-row:1;width:256px;min-width:0;height:100dvh;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:20px;padding:22px 14px 16px;background:#fff;color:var(--shell-ink);border-right:1px solid var(--shell-border);overflow-y:auto;overflow-x:hidden;z-index:80;}
+.brand{width:100%;gap:10px;padding:2px 7px 10px;min-height:46px;}
+.brand .name{color:var(--shell-ink);font-size:17px;font-weight:800;}
+.brand .sub{color:var(--shell-muted);font-size:10px;letter-spacing:.08em;}
+.brand .mark{width:36px;height:36px;flex:0 0 36px;}
+nav.tabs.sidebar-nav{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;margin:0;flex-wrap:nowrap;}
+.sidebar-nav button{width:100%;min-height:40px;display:flex;align-items:center;justify-content:flex-start;gap:11px;padding:9px 11px;border:0;border-radius:10px;background:transparent;color:#5f665a;text-align:left;font-size:13px;font-weight:650;white-space:nowrap;}
+.sidebar-nav button:hover{background:#f5f6f2;color:var(--shell-ink);}
+.sidebar-nav button.active{background:var(--shell-active);color:#35452d;box-shadow:inset 3px 0 0 #74865b;}
+.sidebar-nav .nav-icon{width:20px;min-width:20px;text-align:center;font-size:17px;line-height:1;}
+.sidebar-nav .nav-label{overflow:hidden;text-overflow:ellipsis;}
+.sidebar-nav .nav-group{display:flex;flex-direction:column;gap:3px;margin-top:4px;}
+.sidebar-nav .nav-group-toggle{font-weight:750;color:#42483e;}
+.sidebar-nav .nav-chevron{margin-left:auto;color:#8a9084;font-size:16px;transition:transform .16s ease;}
+.sidebar-nav .nav-group.expanded .nav-chevron{transform:rotate(180deg);}
+.sidebar-nav .nav-children{display:none;flex-direction:column;gap:2px;padding:2px 0 5px 31px;}
+.sidebar-nav .nav-group.expanded .nav-children{display:flex;}
+.sidebar-nav .nav-children .nav-link{min-height:35px;padding:8px 10px;font-size:12.5px;font-weight:550;color:#6d7368;}
+.sidebar-nav .nav-children .nav-link.active{background:#edf2e8;color:#35452d;box-shadow:none;font-weight:750;}
+.sidebar-nav .nav-children .nav-link.active:before{content:"";width:5px;height:5px;border-radius:50%;background:#74865b;margin-right:3px;flex:0 0 auto;}
+.topbar-right{margin: auto 0 0;display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:14px 5px 0;border-top:1px solid var(--shell-border);color:var(--shell-muted);font-size:12px;}
+.topbar-right .cashier-pill{background:#f3f4f0;color:#4f554a;border-radius:9px;padding:9px 10px;}
+.topbar-right .user-menu-btn{background:#f0f1ed;color:#51574d;border-radius:9px;padding:9px 10px;}
+.topbar-right .clock{font-size:11px;color:#81877c;text-align:center;}
+.topbar-right #db-status-chip{width:100%;background:#f5f6f2;border-color:#e1e4dc;color:#646b60;}
+.sidebar-toggle{align-self:flex-end;width:28px;height:28px;min-height:28px;padding:0;border:1px solid var(--shell-border);border-radius:8px;background:#fff;color:#6d7467;font-size:19px;line-height:1;}
+.page{grid-column:2;grid-row:1;min-width:0;min-height:0;height:100dvh;background:var(--shell-bg);}
+.page-scroll{width:100%;max-width:1680px;margin:0 auto;padding:28px clamp(18px,2.4vw,38px);background:transparent;}
+.page-title{align-items:flex-start;margin-bottom:22px;}
+.page-title h1{font-size:clamp(22px,2vw,28px);font-weight:800;letter-spacing:-.035em;color:#2e332b;}
+.page-title .psub{font-size:12.5px;color:#81877c;line-height:1.5;margin-top:5px;}
+.card,.stat-card{box-shadow:0 1px 3px rgba(35,42,30,.045);border-color:#e6e8e1;border-radius:13px;}
+.filter-bar{background:#fff;border-color:#e6e8e1;box-shadow:0 1px 3px rgba(35,42,30,.035);padding:12px;border-radius:12px;}
+.filter-bar input,.filter-bar select,.field input,.field select,.field textarea{background:#fff;border-color:#e0e3db;border-radius:9px;}
+.filter-btn{border:1px solid #e5e7e0;background:#f6f7f4;color:#555d50;border-radius:8px;}
+.filter-btn.active{background:#394331;color:#fff;border-color:#394331;}
+table{font-size:13px;}
+th{background:#f5f6f2;color:#60685b;font-size:10.5px;letter-spacing:.055em;}
+td{border-color:#edf0e9;line-height:1.45;}
+#report-view-switcher{display:none!important;}
+.menu-workspace-tabs{display:flex;align-items:center;gap:6px;padding:5px;margin:0 0 22px;background:#ecefe8;border:1px solid #e2e6dc;border-radius:11px;width:max-content;max-width:100%;}
+.menu-workspace-tabs button{padding:9px 14px;border-radius:8px;background:transparent;color:#687060;font-size:12.5px;font-weight:700;}
+.menu-workspace-tabs button.is-active{background:#fff;color:#35452d;box-shadow:0 1px 4px rgba(30,40,25,.08);}
+#page-inventory .page-scroll{max-width:none;}
+.mobile-nav-toggle,.mobile-nav-backdrop{display:none;}
+#app.sidebar-collapsed{grid-template-columns:78px minmax(0,1fr);}
+#app.sidebar-collapsed .topbar{width:78px;padding:18px 9px 14px;}
+#app.sidebar-collapsed .brand{justify-content:center;padding-left:0;padding-right:0;}
+#app.sidebar-collapsed .brand>div:not(.mark),#app.sidebar-collapsed .nav-label,#app.sidebar-collapsed .nav-chevron,#app.sidebar-collapsed .topbar-right .cashier-pill,#app.sidebar-collapsed .topbar-right .user-menu-btn,#app.sidebar-collapsed .topbar-right .clock,#app.sidebar-collapsed .topbar-right #db-status-chip span:last-child{display:none;}
+#app.sidebar-collapsed .sidebar-nav button{justify-content:center;padding:10px 6px;}
+#app.sidebar-collapsed .sidebar-nav .nav-children{display:none!important;}
+#app.sidebar-collapsed .sidebar-nav .nav-group-toggle{min-height:42px;}
+#app.sidebar-collapsed .topbar-right{align-items:center;padding-left:0;padding-right:0;}
+#app.sidebar-collapsed .topbar-right #db-status-chip{width:34px;height:34px;}
+#app.sidebar-collapsed .sidebar-toggle{align-self:center;transform:rotate(180deg);}
+@media(max-width:900px){
+ #app{display:block!important;position:relative;height:100dvh;}
+ .topbar{position:fixed;left:0;top:0;bottom:0;width:min(286px,86vw);height:100dvh;transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 14px 38px rgba(20,25,18,.16);}
+ #app.mobile-nav-open .topbar{transform:translateX(0);}
+ #app.sidebar-collapsed .topbar{width:min(286px,86vw);padding:22px 14px 16px;}
+ #app.sidebar-collapsed .brand>div:not(.mark),#app.sidebar-collapsed .nav-label,#app.sidebar-collapsed .nav-chevron,#app.sidebar-collapsed .topbar-right .cashier-pill,#app.sidebar-collapsed .topbar-right .user-menu-btn,#app.sidebar-collapsed .topbar-right .clock,#app.sidebar-collapsed .topbar-right #db-status-chip span:last-child{display:initial;}
+ #app.sidebar-collapsed .sidebar-nav button{justify-content:flex-start;padding:9px 11px;}
+ #app.sidebar-collapsed .sidebar-nav .nav-children{display:none;}
+ #app.sidebar-collapsed .sidebar-toggle{align-self:flex-end;transform:none;}
+ .mobile-nav-backdrop{position:fixed;inset:0;background:rgba(24,29,22,.38);z-index:70;}
+ #app.mobile-nav-open .mobile-nav-backdrop{display:block;}
+ .mobile-nav-toggle{display:grid;place-items:center;position:fixed;z-index:60;top:12px;left:12px;width:40px;height:40px;border:1px solid #e5e8df;border-radius:11px;background:#fff;color:#394331;font-size:18px;box-shadow:0 3px 12px rgba(20,25,18,.10);}
+ .page{position:absolute;inset:0;width:100%;height:100dvh;}
+ .page-scroll{padding:68px 16px 22px;}
+ #page-pos{padding-top:54px;}
+ .page-title{gap:12px;}
+ .page-title>div{min-width:0;}
+ .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+ .two-col{grid-template-columns:1fr!important;}
+ .menu-workspace-tabs{width:100%;}
+ .menu-workspace-tabs button{flex:1;padding:10px 8px;}
+}
+@media(max-width:520px){
+ .page-scroll{padding-left:12px;padding-right:12px;}
+ .stat-card{padding:14px;}
+ .stat-card .sval{font-size:23px;}
+ .filter-bar{gap:7px;}
+ .filter-bar>*{max-width:100%;}
+}
+</style>
 </head>
 <body>
 <div id="login-screen" class="login-screen">
@@ -519,6 +608,8 @@ details[open]>:not(summary){animation:details-in var(--motion-normal) var(--moti
   </div>
 </div>
 <div id="app" style="display:none;">
+  <div class="mobile-nav-backdrop" id="sidebar-overlay"></div>
+  <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Open navigation">☰</button>
   <div class="topbar">
     <div class="brand">
       <div class="mark">H</div>
@@ -527,18 +618,51 @@ details[open]>:not(summary){animation:details-in var(--motion-normal) var(--moti
         <div class="sub">Point of Sale</div>
       </div>
     </div>
-    <nav class="tabs" id="nav-tabs">
-      <button data-page="dashboard" data-permission="dashboard" class="active">Dashboard</button>
-      <button data-page="pos" data-permission="pos">POS</button>
-      <button data-page="grab" data-permission="grab">GrabFood</button>
-      <button data-page="orders" data-permission="orders">Orders</button>
-      <button data-page="expenses" data-permission="expenses">Expenses</button>
-      <button data-page="shifts" data-permission="expenses">Shifts</button>
-      <button data-page="reports" data-permission="reports">Reports</button>
-      <button data-page="menu" data-permission="menu">Menu Mgmt</button>
-      <button data-page="inventory" data-permission="inventory"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3.3 7.7 12 12l8.7-4.3M12 12v9M7.5 5.2l9 4.5"/></svg>Inventory</button>
-      <button data-page="audit" data-permission="audit" title="Audit Log" aria-label="Audit Log">Audit Log</button>
-      <button data-page="settings" data-permission="settings">Settings</button>
+    <button class="sidebar-toggle" id="sidebar-collapse-toggle" type="button" aria-label="Collapse sidebar" title="Collapse sidebar"><span aria-hidden="true">‹</span></button>
+    <nav class="tabs sidebar-nav" id="nav-tabs" aria-label="Main navigation">
+      <button class="nav-link direct active" data-page="dashboard" data-permission="dashboard" title="Dashboard"><span class="nav-icon">▦</span><span class="nav-label">Dashboard</span></button>
+      <section class="nav-group" data-group="operations">
+        <button class="nav-group-toggle" type="button" data-nav-group="operations" aria-expanded="true" title="Operations"><span class="nav-icon">▣</span><span class="nav-label">Operations</span><span class="nav-chevron">⌄</span></button>
+        <div class="nav-children">
+          <button class="nav-link" data-page="pos" data-permission="pos" title="POS"><span class="nav-label">POS</span></button>
+          <button class="nav-link" data-page="grab" data-permission="grab" title="GrabFood"><span class="nav-label">GrabFood</span></button>
+          <button class="nav-link" data-page="orders" data-permission="orders" title="Orders"><span class="nav-label">Orders</span></button>
+          <button class="nav-link" data-page="expenses" data-permission="expenses" title="Expenses"><span class="nav-label">Expenses</span></button>
+          <button class="nav-link" data-page="shifts" data-permission="expenses" title="Shifts"><span class="nav-label">Shifts</span></button>
+        </div>
+      </section>
+      <section class="nav-group" data-group="reports">
+        <button class="nav-group-toggle" type="button" data-nav-group="reports" aria-expanded="true" title="Reports"><span class="nav-icon">▤</span><span class="nav-label">Reports</span><span class="nav-chevron">⌄</span></button>
+        <div class="nav-children">
+          <button class="nav-link" data-page="reports-daily" data-permission="reports" title="Daily"><span class="nav-label">Daily</span></button>
+          <button class="nav-link" data-page="reports-monthly" data-permission="reports" title="Monthly"><span class="nav-label">Monthly</span></button>
+          <button class="nav-link" data-page="reports-yearly" data-permission="reports" title="Yearly"><span class="nav-label">Yearly</span></button>
+        </div>
+      </section>
+      <section class="nav-group" data-group="menu">
+        <button class="nav-group-toggle" type="button" data-nav-group="menu" aria-expanded="true" title="Menu Management"><span class="nav-icon">☷</span><span class="nav-label">Menu Management</span><span class="nav-chevron">⌄</span></button>
+        <div class="nav-children">
+          <button class="nav-link" data-page="menu-products" data-permission="menu" title="Products & Add-ons"><span class="nav-label">Products &amp; Add-ons</span></button>
+          <button class="nav-link" data-page="menu-recipes" data-permission="menu" title="Recipes & Costing"><span class="nav-label">Recipes &amp; Costing</span></button>
+        </div>
+      </section>
+      <section class="nav-group" data-group="inventory">
+        <button class="nav-group-toggle" type="button" data-nav-group="inventory" aria-expanded="true" title="Inventory"><span class="nav-icon">⬡</span><span class="nav-label">Inventory</span><span class="nav-chevron">⌄</span></button>
+        <div class="nav-children">
+          <button class="nav-link" data-page="inventory-store" data-permission="inventory" title="Store Stock"><span class="nav-label">Store Stock</span></button>
+          <button class="nav-link" data-page="inventory-warehouse" data-permission="inventory" title="Warehouse"><span class="nav-label">Warehouse</span></button>
+          <button class="nav-link" data-page="inventory-movements" data-permission="inventory" title="Movement History"><span class="nav-label">Movement History</span></button>
+          <button class="nav-link" data-page="inventory-counts" data-permission="inventory" title="Stock Count History"><span class="nav-label">Stock Count History</span></button>
+          <button class="nav-link" data-page="inventory-categories" data-permission="inventory" data-superuser-only="true" title="Categories"><span class="nav-label">Categories</span></button>
+        </div>
+      </section>
+      <section class="nav-group" data-group="administration">
+        <button class="nav-group-toggle" type="button" data-nav-group="administration" aria-expanded="true" title="Administration"><span class="nav-icon">⚙</span><span class="nav-label">Administration</span><span class="nav-chevron">⌄</span></button>
+        <div class="nav-children">
+          <button class="nav-link" data-page="admin-audit" data-permission="audit" data-superuser-only="true" title="Audit Log"><span class="nav-label">Audit Log</span></button>
+          <button class="nav-link" data-page="admin-settings" data-permission="settings" title="Settings"><span class="nav-label">Settings</span></button>
+        </div>
+      </section>
     </nav>
     <div class="topbar-right">
       <button class="db-status-chip checking" id="db-status-chip" type="button" title="Checking database connection"><span class="db-status-dot"></span><span id="db-status-label">DB…</span></button>
@@ -997,9 +1121,17 @@ const STAFF_PERMISSIONS = new Set(['dashboard','pos','orders','expenses','report
 function isSuperuser(){ return CURRENT_PROFILE?.role==='superuser'; }
 function can(permission){ return isSuperuser() || STAFF_PERMISSIONS.has(permission); }
 function applyPermissions(){
-  document.querySelectorAll('#nav-tabs button[data-permission]').forEach(b=>{ b.style.display=(can(b.dataset.permission) && (!b.dataset.superuserOnly || isSuperuser()))?'flex':'none'; });
-  const first=[...document.querySelectorAll('#nav-tabs button[data-permission]')].find(b=>can(b.dataset.permission) && (!b.dataset.superuserOnly || isSuperuser()));
+  document.querySelectorAll('#nav-tabs button[data-permission]').forEach(b=>{
+    const allowed=can(b.dataset.permission) && (!b.dataset.superuserOnly || isSuperuser());
+    b.hidden=!allowed;
+  });
+  document.querySelectorAll('#nav-tabs .nav-group').forEach(group=>{
+    const children=[...group.querySelectorAll('.nav-children button[data-page]')];
+    group.hidden=!children.some(b=>!b.hidden);
+  });
+  const first=[...document.querySelectorAll('#nav-tabs button[data-page]')].find(b=>!b.hidden && can(b.dataset.permission));
   if(first && !document.querySelector('.page.active')) goToPage(first.dataset.page);
+  restoreNavigationState();
 }
 async function getLoginProfile(username){
   const res=await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_login_email`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_username:username})});
@@ -2046,38 +2178,102 @@ document.addEventListener('click',e=>{
 /* ============================================================
    NAVIGATION
    ============================================================ */
-document.getElementById('nav-tabs').addEventListener('click', (e)=>{
-  const btn = e.target.closest('button[data-page]');
-  if(!btn) return;
+const NAV_GROUP_STORAGE_KEY='hibi-pos-nav-groups-v1';
+const SIDEBAR_STORAGE_KEY='hibi-pos-sidebar-collapsed-v1';
+function persistNavigationState(){
+  try{
+    const state={};
+    document.querySelectorAll('#nav-tabs .nav-group').forEach(g=>state[g.dataset.group]=g.classList.contains('expanded'));
+    localStorage.setItem(NAV_GROUP_STORAGE_KEY,JSON.stringify(state));
+    localStorage.setItem(SIDEBAR_STORAGE_KEY,String(document.getElementById('app')?.classList.contains('sidebar-collapsed')||false));
+  }catch(_){}
+}
+function restoreNavigationState(){
+  try{
+    const state=JSON.parse(localStorage.getItem(NAV_GROUP_STORAGE_KEY)||'{}');
+    document.querySelectorAll('#nav-tabs .nav-group').forEach(g=>{
+      const expanded=state[g.dataset.group]!==false;
+      g.classList.toggle('expanded',expanded);
+      g.querySelector('[data-nav-group]')?.setAttribute('aria-expanded',String(expanded));
+    });
+    document.getElementById('app')?.classList.toggle('sidebar-collapsed',localStorage.getItem(SIDEBAR_STORAGE_KEY)==='true');
+  }catch(_){}
+}
+function setNavigationGroup(groupName,expanded){
+  const group=document.querySelector('#nav-tabs .nav-group[data-group="'+groupName+'"]');
+  if(!group)return;
+  group.classList.toggle('expanded',expanded);
+  group.querySelector('[data-nav-group]')?.setAttribute('aria-expanded',String(expanded));
+  persistNavigationState();
+}
+document.getElementById('nav-tabs').addEventListener('click',(e)=>{
+  const groupBtn=e.target.closest('button[data-nav-group]');
+  if(groupBtn){
+    const group=groupBtn.closest('.nav-group');
+    if(document.getElementById('app')?.classList.contains('sidebar-collapsed')) document.getElementById('app').classList.remove('sidebar-collapsed');
+    const expanded=!group.classList.contains('expanded');
+    setNavigationGroup(group.dataset.group,expanded);
+    persistNavigationState();
+    return;
+  }
+  const btn=e.target.closest('button[data-page]');
+  if(!btn||btn.hidden)return;
   goToPage(btn.dataset.page);
 });
-function goToPage(pageId){
-  if(pageId==='monthly-performance' && !isSuperuser()) { toast('Monthly Performance is available to superusers only.'); return; }
-  if(pageId==='monthly-performance'){ reportsView='monthly'; pageId='reports'; }
-  const requiredPermission = pageId==='shifts' ? 'expenses' : pageId;
-  if(!can(requiredPermission)) { toast('You do not have access to this section.'); return; }
-  document.querySelectorAll('#nav-tabs button').forEach(b=>b.classList.toggle('active', b.dataset.page===pageId));
-  const actualPage=pageId==='grab'?'pos':pageId;
+document.getElementById('sidebar-collapse-toggle')?.addEventListener('click',()=>{
+  const app=document.getElementById('app');app.classList.toggle('sidebar-collapsed');persistNavigationState();
+});
+document.getElementById('mobile-nav-toggle')?.addEventListener('click',()=>document.getElementById('app')?.classList.add('mobile-nav-open'));
+document.getElementById('sidebar-overlay')?.addEventListener('click',()=>document.getElementById('app')?.classList.remove('mobile-nav-open'));
+function goToPage(requestedPage){
+  let pageId=requestedPage;
+  if(pageId==='monthly-performance')pageId='reports-monthly';
+  let route=pageId;
+  if(pageId.startsWith('reports-')){
+    if(pageId==='reports-monthly'&&!isSuperuser()){toast('Monthly Reports are available to superusers only.');return;}
+    if(pageId==='reports-yearly'&&!isSuperuser()){toast('Yearly Reports are available to superusers only.');return;}
+    reportsView=pageId.slice(8);
+    route='reports';
+  }else if(pageId==='reports'){reportsView='daily';}
+  else if(pageId.startsWith('menu-'))route='menu';
+  else if(pageId.startsWith('inventory-'))route='inventory';
+  else if(pageId==='admin-audit')route='audit';
+  else if(pageId==='admin-settings')route='settings';
+  const permissionMap={'shifts':'expenses','menu-products':'menu','menu-recipes':'menu','inventory-store':'inventory','inventory-warehouse':'inventory','inventory-movements':'inventory','inventory-counts':'inventory','inventory-categories':'inventory','admin-audit':'audit','admin-settings':'settings'};
+  const requiredPermission=permissionMap[pageId]||(route==='grab'?'grab':route);
+  if(!can(requiredPermission) || (pageId==='admin-audit'&&!isSuperuser()) || (pageId==='inventory-categories'&&!isSuperuser())){toast('You do not have access to this section.');return;}
+  document.querySelectorAll('#nav-tabs button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===pageId));
+  const activeButton=document.querySelector('#nav-tabs button[data-page="'+pageId+'"]');
+  const activeGroup=activeButton?.closest('.nav-group');
+  if(activeGroup){document.querySelectorAll('#nav-tabs .nav-group').forEach(g=>{if(g!==activeGroup&&g.dataset.group===activeGroup.dataset.group)g.classList.remove('expanded')});setNavigationGroup(activeGroup.dataset.group,true);}
+  const actualPage=route==='grab'?'pos':route;
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active','motion-enter'));
   const nextPage=document.getElementById('page-'+actualPage);
+  if(!nextPage){console.error('Unknown page route:',requestedPage,route);return;}
   nextPage.classList.add('active');
   replayMotion(nextPage,'motion-enter');
-  if(pageId==='pos'){ orderChannel='Walk-in'; renderPOS(); }
-  if(pageId==='grab'){ orderChannel='GrabFood'; renderPOS(); }
-  if(pageId==='orders') renderOrdersPage();
-  if(pageId==='expenses') renderExpensesPage();
-  if(pageId==='shifts') renderShiftsPage();
-  if(pageId==='dashboard'){
+  if(route==='pos'){orderChannel='Walk-in';renderPOS();}
+  if(route==='grab'){orderChannel='GrabFood';renderPOS();}
+  if(route==='orders')renderOrdersPage();
+  if(route==='expenses')renderExpensesPage();
+  if(route==='shifts')renderShiftsPage();
+  if(route==='dashboard'){
     renderDashboard();
-    if(isSuperuser()) loadFundSnapshots().then(()=>{
-      if(document.getElementById('page-dashboard')?.classList.contains('active')) renderDashboard();
-    }).catch(e=>console.warn('Automatic snapshot history refresh failed:',e));
+    if(isSuperuser())loadFundSnapshots().then(()=>{if(document.getElementById('page-dashboard')?.classList.contains('active'))renderDashboard();}).catch(e=>console.warn('Automatic snapshot history refresh failed:',e));
   }
-  if(pageId==='reports') renderReports();
-  if(pageId==='menu') renderMenuMgmt();
-  if(pageId==='inventory') renderInventoryPage();
-  if(pageId==='audit') renderAuditLog();
-  if(pageId==='settings') renderSettings();
+  if(route==='reports')renderReports();
+  if(route==='menu'){
+    if(pageId==='menu-recipes')window.renderMenuRecipesPage?.();
+    else renderMenuMgmt();
+  }
+  if(route==='inventory'){
+    const view=pageId==='inventory-store'?'overview':pageId.replace('inventory-','');
+    window.renderInventorySubpage?window.renderInventorySubpage(view):renderInventoryPage();
+  }
+  if(route==='audit')renderAuditLog();
+  if(route==='settings')renderSettings();
+  document.getElementById('app')?.classList.remove('mobile-nav-open');
+  persistNavigationState();
 }
 
 /* ---------- Clock ---------- */
@@ -4084,6 +4280,10 @@ function renderMenuMgmt(){
       </div>
     </div>
     ${menuReorderMode?`<div class="reorder-toolbar"><div><strong>Rearrange menu items</strong><p>Drag items within each category, then save your new order.</p></div><span style="font-size:11px;color:#777;">Changes are not saved until you choose Save Order.</span></div>`:''}
+    <nav class="menu-workspace-tabs" aria-label="Menu Management pages">
+      <button type="button" class="is-active" data-menu-workspace-tab="products">Products &amp; Add-ons</button>
+      <button type="button" data-menu-workspace-tab="recipes">Recipes &amp; Costing</button>
+    </nav>
     <div id="menu-categories"></div>
     <div class="card" style="padding:18px 20px;margin-top:18px;">
       <div class="page-title" style="margin-bottom:10px;">
@@ -4093,6 +4293,10 @@ function renderMenuMgmt(){
       <div id="addon-mgmt-list"></div>
     </div>
   `;
+  el.querySelectorAll('[data-menu-workspace-tab]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.menuWorkspaceTab==='recipes')window.renderMenuRecipesPage?.();
+    else renderMenuMgmt();
+  });
   document.getElementById('quick-availability-menu-btn').onclick = openAvailabilityModal;
   const startReorderBtn=document.getElementById('start-menu-reorder-btn');
   if(startReorderBtn) startReorderBtn.onclick=()=>{menuReorderSnapshot=MENU.products.map(p=>({...p,sizes:{...p.sizes},grabPrices:{...(p.grabPrices||{})}}));menuReorderMode=true;renderMenuMgmt();};
