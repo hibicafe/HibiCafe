@@ -442,62 +442,53 @@ async function categoryModal(){
 }
 function movementModal(item){
  if(!item)return;
- const cUnit=consumptionUnit(item),pUnit=purchaseUnit(item),factor=purchaseFactor(item);
- openInventoryView('<div class="modal-head"><h3>Record inventory activity</h3><div class="msub">'+esc(item.name)+' · Current stock: '+formatBalance(item)+'</div></div><div class="modal-body"><div class="inv-modal-grid"><div><label>Activity</label><select id="inv-type"><option value="stock_in">Stock delivery</option><option value="stocktake">Physical stock count</option><option value="adjustment">Adjustment</option><option value="waste">Waste / spoilage</option></select></div><div><label id="inv-qty-label">Quantity ('+unitLabel(pUnit)+')</label><input id="inv-qty" type="number" min="0" step="0.001" placeholder="0"></div><div id="inv-direction-wrap" style="display:none"><label>Adjustment direction</label><select id="inv-direction"><option value="add">Add stock</option><option value="subtract">Subtract stock</option></select></div><div class="wide"><label>Reason <span style="color:#b33">*</span></label><input id="inv-reason" maxlength="250" placeholder="Required for counts, adjustments and waste"></div><div class="wide"><label>Supplier / reference (optional)</label><input id="inv-ref" maxlength="120" placeholder="Supplier or delivery reference"></div></div><div class="inv-sub" style="margin-top:12px" id="inv-movement-help">Enter deliveries in '+unitLabel(pUnit)+'. One '+unitLabel(pUnit)+' = '+fmt(factor)+' '+unitLabel(cUnit)+'.</div></div><div class="modal-foot"><button class="btn btn-secondary" id="inv-cancel">Cancel</button><button class="btn btn-primary" id="inv-submit">Save</button></div>', 'overview');
+ const cUnit=consumptionUnit(item),pUnit=purchaseUnit(item),factor=purchaseFactor(item),superuser=isSuperuser();
+ const options=superuser
+  ?'<option value="stock_in">Delivery</option><option value="from_warehouse">From Warehouse</option><option value="other_stock_in">Others</option><option value="stocktake">Physical stock count</option><option value="adjustment">Adjustment</option><option value="waste">Waste / spoilage</option>'
+  :'<option value="stock_in">Delivery</option><option value="from_warehouse">From Warehouse</option><option value="other_stock_in">Others</option>';
+ openInventoryView('<div class="modal-head"><h3>Record inventory activity</h3><div class="msub">'+esc(item.name)+' · Current store stock: '+formatBalance(item)+'</div></div><div class="modal-body"><div class="inv-modal-grid"><div><label>Activity</label><select id="inv-type">'+options+'</select></div><div><label id="inv-qty-label">Quantity ('+unitLabel(pUnit)+')</label><input id="inv-qty" type="number" min="0" step="0.001" placeholder="0"></div><div id="inv-direction-wrap" style="display:none"><label>Adjustment direction</label><select id="inv-direction"><option value="add">Add stock</option><option value="subtract">Subtract stock</option></select></div><div class="wide"><label>Reason / note <span style="color:#b33" id="inv-reason-required">*</span></label><input id="inv-reason" maxlength="250" placeholder="Required for Others, counts, adjustments and waste"></div><div class="wide"><label>Supplier / reference (optional)</label><input id="inv-ref" maxlength="120" placeholder="Supplier or delivery reference"></div></div><div class="inv-sub" style="margin-top:12px" id="inv-movement-help">Enter deliveries in '+unitLabel(pUnit)+'. One '+unitLabel(pUnit)+' = '+fmt(factor)+' '+unitLabel(cUnit)+'.</div></div><div class="modal-foot"><button class="btn btn-secondary" id="inv-cancel">Cancel</button><button class="btn btn-primary" id="inv-submit">Save</button></div>', 'overview');
  $('inv-cancel').onclick=closeInventoryView;
  const updateType=()=>{
-  const type=$('inv-type').value,pack=type==='stock_in'||type==='stocktake';
+  const type=$('inv-type').value,pack=type==='stock_in'||type==='stocktake'||type==='from_warehouse'||type==='other_stock_in';
+  const reasonRequired=!['stock_in','from_warehouse'].includes(type);
   $('inv-direction-wrap').style.display=type==='adjustment'?'block':'none';
-  // Delivery entries track quantity only; purchase expenses are recorded separately in OPEX.
-  $('inv-qty-label').textContent=(type==='stocktake'?'Actual physical quantity':type==='stock_in'?'Delivered quantity':'Quantity')+' ('+unitLabel(pack?pUnit:cUnit)+')';
+  $('inv-reason-required').style.display=reasonRequired?'inline':'none';
+  $('inv-qty-label').textContent=(type==='stocktake'?'Actual physical quantity':type==='stock_in'?'Delivered quantity':type==='from_warehouse'?'Transfer quantity':type==='other_stock_in'?'Quantity added':'Quantity')+' ('+unitLabel(pack?pUnit:cUnit)+')';
   $('inv-qty').placeholder=type==='stocktake'?fmt(item.quantity_on_hand/factor):'0';
-  $('inv-movement-help').textContent=type==='stock_in'?'Enter delivered packages in '+unitLabel(pUnit)+'. Record the delivery cost separately under OPEX.':type==='stocktake'?'Enter the actual quantity on hand in '+unitLabel(pUnit)+'. The POS records the count and automatically adjusts the difference. A reason is required.':'Enter this quantity in '+unitLabel(cUnit)+'. A reason is required.';
+  $('inv-movement-help').textContent=type==='stock_in'?'Delivery received directly at the cafe. No reason or note is required. Record its cost separately under OPEX.':type==='from_warehouse'?'Transfer stock from warehouse to cafe. Warehouse decreases and store stock increases together. No reason or note is required.':type==='other_stock_in'?'Use Others for any stock addition that is not a delivery or warehouse transfer. A reason or note is required.':type==='stocktake'?'Enter actual quantity on hand in '+unitLabel(pUnit)+'. A reason is required.':type==='adjustment'?'Enter adjustment in '+unitLabel(cUnit)+'. A reason is required.':'Enter this quantity in '+unitLabel(cUnit)+'. A reason is required.';
  };
  $('inv-type').onchange=updateType;updateType();
  $('inv-submit').onclick=async()=>{
   const type=$('inv-type').value,n=Number($('inv-qty').value),reason=$('inv-reason').value.trim(),reference=$('inv-ref').value.trim();
   if(!Number.isFinite(n)||n<0||(type!=='stocktake'&&n<=0)){toast('Enter a valid quantity.');return}
-  if(type!=='stock_in'&&!reason){toast('A reason is required.');return}
-  const pack=type==='stock_in'||type==='stocktake',entered_unit=pack?pUnit:cUnit,entered_quantity=n,baseQuantity=pack?n*factor:n;
+  if(!['stock_in','from_warehouse'].includes(type)&&!reason){toast('A reason or note is required.');return}
+  const pack=type==='stock_in'||type==='stocktake'||type==='from_warehouse'||type==='other_stock_in',entered_unit=pack?pUnit:cUnit,entered_quantity=n,baseQuantity=Number((pack?n*factor:n).toFixed(3));
   if(type==='stocktake'){
+   if(!superuser){toast('Physical stock counts are restricted to superusers.');return}
    const result=await supabaseClient.rpc('hibi_record_inventory_stock_count',{p_item_id:item.id,p_actual_purchase_quantity:n,p_reason:reason,p_reference:reference||null});
    if(result.error){toast(result.error.message);return}
    const data=Array.isArray(result.data)?result.data[0]:result.data,variance=Number(data?.variance)||0;
    await writeAudit('inventory_stock_count','inventory_item',item.id,reason,{system_quantity:data?.system_quantity,actual_quantity:data?.actual_quantity,variance,purchase_unit:pUnit});
-   await load();toast(variance===0?'Stock count recorded. No variance.':'Stock count recorded and balance adjusted.');
-   return;
+   await load();toast(variance===0?'Stock count recorded. No variance.':'Stock count recorded and balance adjusted.');return;
   }
-  if(type==='stock_in'){
-   const r=await supabaseClient.from('inventory_movements').insert({item_id:item.id,movement_type:'stock_in',quantity_delta:Number(baseQuantity.toFixed(3)),entered_quantity:n,entered_unit:pUnit,reason:reason||null,reference:reference||null,created_by:CURRENT_USER.id,created_by_name:currentActor()});
+  if(type==='from_warehouse'){
+   const r=await supabaseClient.rpc('hibi_inventory_transfer_from_warehouse',{p_item_id:item.id,p_quantity_delta:baseQuantity,p_reason:null,p_reference:reference||null,p_entered_quantity:n,p_entered_unit:pUnit});
+   if(r.error){toast(r.error.message);return}
+   await writeAudit('inventory_from_warehouse','inventory_item',item.id,'Warehouse transfer',{entered_quantity:n,entered_unit:pUnit,quantity_delta:baseQuantity,reference});
+   await load();toast('Warehouse stock transferred to store.');return;
+  }
+  if(type==='stock_in'||type==='other_stock_in'){
+   const r=await supabaseClient.from('inventory_movements').insert({item_id:item.id,movement_type:type,quantity_delta:baseQuantity,entered_quantity:n,entered_unit:pUnit,reason:reason||null,reference:reference||null,created_by:CURRENT_USER.id,created_by_name:currentActor()});
    if(r.error){toast(r.error.message);return}
   }else{
+   if(!superuser){toast('This inventory action is restricted to superusers.');return}
    const delta=type==='waste'||(type==='adjustment'&&$('inv-direction').value==='subtract')?-n:n;
    const r=await supabaseClient.from('inventory_movements').insert({item_id:item.id,movement_type:type,quantity_delta:delta,entered_quantity:n,entered_unit:cUnit,reason,reference:reference||null,created_by:CURRENT_USER.id,created_by_name:currentActor()});
    if(r.error){toast(r.error.message);return}
   }
-  await writeAudit('inventory_'+type,'inventory_item',item.id,reason,{entered_quantity:n,entered_unit,quantity_delta:type==='stock_in'?baseQuantity:(type==='waste'||$('inv-direction')?.value==='subtract'?-n:n),reference});
+  await writeAudit('inventory_'+type,'inventory_item',item.id,reason||'Delivery',{entered_quantity:n,entered_unit,quantity_delta:type==='stock_in'||type==='other_stock_in'?baseQuantity:(type==='waste'||$('inv-direction')?.value==='subtract'?-n:n),reference});
   await load();toast('Inventory activity recorded.');
  };
-}
-async function historyModal(){
- const r=await supabaseClient.from('inventory_movements').select('id,item_id,movement_type,quantity_delta,entered_quantity,entered_unit,reason,reference,supplier,created_at,created_by_name').order('created_at',{ascending:false}).limit(500);
- if(r.error){toast(r.error.message);return}
- const name=id=>rows.find(x=>x.id===id)?.name||'Archived ingredient';
- const qty=x=>{const item=rows.find(i=>i.id===x.item_id),sign=x.quantity_delta<0?'-':'+';if(x.entered_quantity!==null&&x.entered_quantity!==undefined&&x.entered_unit){const entered=sign+fmt(x.entered_quantity)+' '+unitLabel(x.entered_unit);return entered+(x.entered_unit!==consumptionUnit(item||{})?' ('+fmt(Math.abs(x.quantity_delta))+' '+unitLabel(consumptionUnit(item||{}))+')':'')}return sign+fmt(Math.abs(x.quantity_delta))+' '+unitLabel(consumptionUnit(item||{}))};
- const data=r.data||[];
- openInventoryView('<div class="modal-head"><h3>Inventory movement history</h3><div class="msub">Latest 500 stock movements · newest first. Use filters to narrow the ledger.</div></div><div class="inv-workspace-tools"><input type="date" id="move-from" aria-label="From date"><input type="date" id="move-to" aria-label="To date"><select id="move-item"><option value="all">All ingredients</option>'+rows.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select><select id="move-type"><option value="all">All movement types</option>'+[...new Set(data.map(x=>x.movement_type))].sort().map(x=>'<option value="'+esc(x)+'">'+esc(x.replace(/_/g,' '))+'</option>').join('')+'</select><input id="move-search" placeholder="Search reason / reference / user" aria-label="Search movement details"><button class="inv-btn secondary" id="move-clear">Clear filters</button><span class="inv-result-count" id="move-count"></span></div><div class="modal-body"><div style="overflow:auto;max-height:none"><table class="inv-table"><thead><tr><th>Date</th><th>Ingredient</th><th>Type</th><th>Quantity</th><th>Reason / Reference</th><th>Recorded by</th></tr></thead><tbody id="move-results"></tbody></table></div></div>');
- const render=()=>{const from=$('move-from').value,to=$('move-to').value,item=$('move-item').value,type=$('move-type').value,q=$('move-search').value.trim().toLowerCase();const shown=data.filter(x=>{const day=new Date(x.created_at).toLocaleDateString('en-CA',{timeZone:'Asia/Manila'});return(!from||day>=from)&&(!to||day<=to)&&(item==='all'||x.item_id===item)&&(type==='all'||x.movement_type===type)&&(!q||[x.reason,x.reference,x.created_by_name,name(x.item_id)].some(v=>String(v||'').toLowerCase().includes(q)))});$('move-count').textContent='Showing '+shown.length+' of '+data.length;$('move-results').innerHTML=shown.map(x=>'<tr><td>'+new Date(x.created_at).toLocaleString('en-PH',{timeZone:'Asia/Manila'})+'</td><td>'+esc(name(x.item_id))+'</td><td>'+esc(x.movement_type.replace(/_/g,' '))+'</td><td>'+qty(x)+'</td><td>'+esc(x.reason||'—')+(x.reference?' · '+esc(x.reference):'')+'</td><td>'+esc(x.created_by_name||'—')+'</td></tr>').join('')||'<tr><td colspan="6" class="inv-empty">No movements match the selected filters.</td></tr>'};
- ['move-from','move-to','move-item','move-type','move-search'].forEach(id=>$(id).addEventListener(id==='move-search'?'input':'change',render));
- $('move-clear').onclick=()=>{['move-from','move-to'].forEach(id=>$(id).value='');$('move-item').value='all';$('move-type').value='all';$('move-search').value='';render()};render();
-}
-async function stockCountHistoryModal(){
- const r=await supabaseClient.from('inventory_stock_counts').select('id,item_id,system_quantity,actual_quantity,variance,purchase_unit,actual_purchase_quantity,purchase_conversion_to_base,reason,counted_by_name,counted_at').order('counted_at',{ascending:false}).limit(500);
- if(r.error){toast(r.error.message);return}
- const data=r.data||[],name=id=>rows.find(x=>x.id===id)?.name||'Archived ingredient';
- openInventoryView('<div class="modal-head"><h3>Physical stock count history</h3><div class="msub">Latest 500 physical counts · includes counts with no variance.</div></div><div class="inv-workspace-tools"><input type="date" id="count-from" aria-label="From date"><input type="date" id="count-to" aria-label="To date"><select id="count-item"><option value="all">All ingredients</option>'+rows.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select><select id="count-variance"><option value="all">All count results</option><option value="variance">With variance</option><option value="matched">No variance</option></select><input id="count-search" placeholder="Search reason / counted by" aria-label="Search count details"><button class="inv-btn secondary" id="count-clear">Clear filters</button><span class="inv-result-count" id="count-result-count"></span></div><div class="modal-body"><div style="overflow:auto;max-height:none"><table class="inv-table"><thead><tr><th>Date</th><th>Ingredient</th><th>System</th><th>Actual</th><th>Variance</th><th>Reason</th><th>Counted by</th></tr></thead><tbody id="count-results"></tbody></table></div></div>', 'counts');
- const render=()=>{const from=$('count-from').value,to=$('count-to').value,item=$('count-item').value,variance=$('count-variance').value,q=$('count-search').value.trim().toLowerCase();const shown=data.filter(x=>{const day=new Date(x.counted_at).toLocaleDateString('en-CA',{timeZone:'Asia/Manila'});return(!from||day>=from)&&(!to||day<=to)&&(item==='all'||x.item_id===item)&&(variance==='all'||(variance==='variance'?Number(x.variance)!==0:Number(x.variance)===0))&&(!q||[x.reason,x.counted_by_name,name(x.item_id)].some(v=>String(v||'').toLowerCase().includes(q)))});$('count-result-count').textContent='Showing '+shown.length+' of '+data.length;$('count-results').innerHTML=shown.map(x=>'<tr><td>'+new Date(x.counted_at).toLocaleString('en-PH',{timeZone:'Asia/Manila'})+'</td><td>'+esc(name(x.item_id))+'</td><td>'+fmt(x.system_quantity/Number(x.purchase_conversion_to_base||1))+' '+esc(x.purchase_unit)+'</td><td>'+fmt(x.actual_purchase_quantity)+' '+esc(x.purchase_unit)+'</td><td>'+fmt(x.variance/Number(x.purchase_conversion_to_base||1))+' '+esc(x.purchase_unit)+'</td><td>'+esc(x.reason||'—')+'</td><td>'+esc(x.counted_by_name||'—')+'</td></tr>').join('')||'<tr><td colspan="7" class="inv-empty">No stock counts match the selected filters.</td></tr>'};
- ['count-from','count-to','count-item','count-variance','count-search'].forEach(id=>$(id).addEventListener(id==='count-search'?'input':'change',render));
- $('count-clear').onclick=()=>{['count-from','count-to'].forEach(id=>$(id).value='');$('count-item').value='all';$('count-variance').value='all';$('count-search').value='';render()};render();
 }
 function recipeCostingViewCss(){
  if($('recipe-costing-view-css'))return;
