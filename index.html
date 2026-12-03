@@ -221,7 +221,8 @@ td.num, th.num{text-align:right;font-family:'JetBrains Mono',monospace;}
 .db-status-chip:hover{background:#333;color:#fff;}.db-status-dot{width:7px;height:7px;border-radius:50%;background:#A0A09A;box-shadow:0 0 0 2px rgba(255,255,255,.04);flex:0 0 auto;}
 .db-status-chip.online .db-status-dot{background:#55C985;box-shadow:0 0 0 2px rgba(85,201,133,.12);}.db-status-chip.offline{border-color:#5C3330;color:#F3B0A9;}.db-status-chip.offline .db-status-dot{background:#E16A5C;}.db-status-chip.checking .db-status-dot{background:#E7A64A;animation:dbPulse 1s infinite alternate;}
 @keyframes dbPulse{from{opacity:.45}to{opacity:1}}
-.availability-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px;}.availability-stat{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#FAFAF8;}.availability-stat .num{font-size:20px;font-weight:800;line-height:1.05;}.availability-stat .label{font-size:10px;color:var(--text-dim);margin-top:3px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;}.availability-stat.sold .num{color:var(--rust);}.availability-controls{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(150px,.7fr);gap:8px;margin-bottom:9px;}.availability-controls input,.availability-controls select{width:100%;height:40px;border:1.5px solid var(--line);border-radius:9px;background:#fff;padding:0 11px;font-size:12px;outline:none;}.availability-controls input:focus,.availability-controls select:focus{border-color:var(--caramel);}.availability-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}.availability-filter{border:1px solid var(--line);background:#fff;color:#6F6F69;border-radius:999px;padding:6px 10px;font-size:10px;font-weight:750;cursor:pointer;}.availability-filter.active{background:#252525;border-color:#252525;color:#fff;}.availability-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}.availability-card{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px;transition:.15s;}.availability-card.soldout{background:#FFF8F7;border-color:#F0CDC8;}.availability-thumb{width:46px;height:46px;border-radius:9px;overflow:hidden;background:#F0F0EC;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto;}.availability-thumb img{width:100%;height:100%;object-fit:cover;display:block;}.availability-info{min-width:0;flex:1;}.availability-name{font-size:12px;font-weight:750;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.availability-category{font-size:10px;color:var(--text-dim);margin-top:3px;}.availability-state{border:0;background:transparent;display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding:2px;cursor:pointer;min-width:76px;}.availability-state .state-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.35px;color:var(--matcha-dark);}.availability-state.soldout .state-label{color:var(--rust);}.availability-switch{width:38px;height:22px;border-radius:20px;background:#D8D8D2;position:relative;display:block;transition:.15s;}.availability-switch i{width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:.15s;box-shadow:0 1px 4px rgba(0,0,0,.24);}.availability-state.available .availability-switch{background:var(--matcha);}.availability-state.available .availability-switch i{left:18px;}.availability-empty{grid-column:1/-1;text-align:center;padding:28px 12px;color:var(--text-dim);font-size:12px;border:1px dashed var(--line);border-radius:12px;background:#FAFAF8;}.availability-reset-note{font-size:10px;color:var(--text-dim);margin-top:4px;}
+.availability-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px;}.availability-stat{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#FAFAF8;}.availability-stat .num{font-size:20px;font-weight:800;line-height:1.05;}.availability-stat .label{font-size:10px;color:var(--text-dim);margin-top:3px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;}.availability-stat.sold .num{color:var(--rust);}.availability-controls{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(150px,.7fr);gap:8px;margin-bottom:9px;}.availability-controls input,.availability-controls select{width:100%;height:40px;border:1.5px solid var(--line);border-radius:9px;background:#fff;padding:0 11px;font-size:12px;outline:none;}.availability-controls input:focus,.availability-controls select:focus{border-color:var(--caramel);}.availability-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}.availability-filter{border:1px solid var(--line);background:#fff;color:#6F6F69;border-radius:999px;padding:6px 10px;font-size:10px;font-weight:750;cursor:pointer;}.availability-filter.active{background:#252525;border-color:#252525;color:#fff;}.availability-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}.availability-card{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px;transition:.15s;}.availability-card.soldout{background:#FFF8F7;border-color:#F0CDC8;}.availability-thumb{width:46px;height:46px;border-radius:9px;overflow:hidden;background:#F0F0EC;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto;}.availability-thumb img{width:100%;height:100%;object-fit:cover;display:block;}.availability-info{min-width:0;flex:1;}.availability-name{font-size:12px;font-weight:750;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.availability-category{font-size:10px;color:var(--text-dim);margin-top:3px;}.availability-state{border:0;background:transparent;display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding:2px;cursor:pointer;min-width:76px;}.availability-state .state-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.35px;color:var(--matcha-dark);}.availability-state.soldout .state-label{color:var(--rust);}.availability-switch{width:38px;height:22px;border-radius:20px;background:#D8D8D2;position:relative;display:block;transition:.15s;}.availability-switch i{width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:.15s;box-shadow:0 1px 4px rgba(0,0,0,.24);}.availability-state.available .availability-switch{background:var(--matcha);}.availability-state.available .availability-switch i{left:18px;}.ingredient-details-trigger{position:absolute;right:9px;bottom:9px;z-index:4;width:28px;height:28px;border:1px solid #dfe3d9;border-radius:50%;background:#fff;color:#526044;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08)}.product-card{cursor:pointer}.product-card.sold-out{pointer-events:auto}.ingredient-stock-details{display:block}.availability-stock-details{display:block;border:0;background:transparent;padding:4px 0 0;color:#687b50;font-size:10px;font-weight:750;text-align:left;cursor:pointer}.ingredient-stock-size-label{display:flex;align-items:center;gap:10px;margin:0 0 13px;font-size:12px;font-weight:700;color:#555}.ingredient-stock-size-label select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}.ingredient-stock-table-wrap{overflow-x:auto}.ingredient-stock-table{width:100%;border-collapse:collapse;font-size:12px}.ingredient-stock-table th,.ingredient-stock-table td{padding:12px 10px;text-align:left;border-bottom:1px solid #ecece7;white-space:nowrap}.ingredient-stock-table th{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#777;background:#fafaf8}.ingredient-stock-table td:first-child{white-space:normal;min-width:130px}.ingredient-stock-table td small{display:block;color:#888;font-size:10px;margin-top:3px}.ingredient-stock-table tr.out{background:#fff5f3}.ingredient-stock-table tr.low{background:#fffaf0}.ingredient-stock-status{display:inline-block;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:800}.ingredient-stock-status.out{background:#f8dfda;color:#9b3328}.ingredient-stock-status.low{background:#fff0cf;color:#8a5b13}.ingredient-stock-status.ok{background:#e8f1e5;color:#3f6538}.ingredient-stock-note{margin-top:13px;padding:10px 12px;background:#f7f8f4;border-radius:8px;color:#777;font-size:11px;line-height:1.5}.availability-card .availability-info{flex:1}.availability-card .availability-state{flex:0 0 auto}
+.availability-empty{grid-column:1/-1;text-align:center;padding:28px 12px;color:var(--text-dim);font-size:12px;border:1px dashed var(--line);border-radius:12px;background:#FAFAF8;}.availability-reset-note{font-size:10px;color:var(--text-dim);margin-top:4px;}
 @media(max-width:650px){.availability-grid{grid-template-columns:1fr;}.availability-controls{grid-template-columns:1fr;}.availability-summary{grid-template-columns:1fr 1fr;}}
 @media (max-width:880px){
   #pos-page{flex-direction:column;}
@@ -665,7 +666,7 @@ details[open]>:not(summary){animation:details-in var(--motion-normal) var(--moti
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-<script src="inventory.js?v=20261203-staff-inventory-tabs-1"></script>
+<script src="inventory.js?v=20261203-ingredient-stock-details-1"></script>
 <script>
 /* ============================================================
    HIBI CAFE POS — single-file app
@@ -1379,10 +1380,11 @@ function openAvailabilityModal(){
       const sold=isProductSoldOut(pr,dateKey);
       return `<div class="availability-card ${sold?'soldout':''}">
         <div class="availability-thumb">${pr.image?`<img src="${escAttr(pr.image)}" alt="">`:`<span>${productIcon(pr)}</span>`}</div>
-        <div class="availability-info"><div class="availability-name">${esc(pr.name)}</div><div class="availability-category">${esc(pr.category)}</div></div>
+        <div class="availability-info"><div class="availability-name">${esc(pr.name)}</div><div class="availability-category">${esc(pr.category)}</div><button type="button" class="availability-stock-details" data-availability-stock="${escAttr(pr.id)}">Ingredient stock details</button></div>
         <button type="button" class="availability-state ${sold?'soldout':'available'}" data-availability-id="${escAttr(pr.id)}" aria-label="${sold?'Mark available':'Mark sold out'}: ${escAttr(pr.name)}"><span class="state-label">${sold?'Sold Out':'Available'}</span><span class="availability-switch"><i></i></span></button>
       </div>`;
     }).join(''):`<div class="availability-empty">No items match this filter.</div>`;
+    grid.querySelectorAll('[data-availability-stock]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();const pr=MENU.products.find(p=>p.id===btn.dataset.availabilityStock);if(pr)openIngredientStockDetails(pr)});
     grid.querySelectorAll('[data-availability-id]').forEach(btn=>btn.onclick=async()=>{
       const pr=MENU.products.find(p=>p.id===btn.dataset.availabilityId); if(!pr)return;
       const next=!isProductSoldOut(pr,dateKey);
@@ -1416,6 +1418,48 @@ function openAvailabilityModal(){
   renderAvailabilityList();
 }
 
+async function openIngredientStockDetails(pr,initialSize=null){
+  if(!pr)return;
+  const sizes=Object.keys(pr.sizes||{}).filter(k=>pr.sizes[k]!==null);
+  let selectedSize=initialSize&&sizes.includes(initialSize)?initialSize:(sizes[0]||null);
+  openModal(`<div class="modal-head"><h3>${esc(pr.name)} · Ingredient stock</h3><div class="msub">Store stock determines whether this item can be prepared. Warehouse stock is shown separately and is not counted as available store stock.</div></div><div class="modal-body" id="ingredient-stock-details" style="max-height:68vh;overflow:auto"><div class="availability-empty">Loading ingredient stock…</div></div><div class="modal-foot"><button class="btn btn-secondary" id="ingredient-stock-close">Close</button></div>`);
+  const host=document.getElementById('ingredient-stock-details');
+  document.getElementById('ingredient-stock-close').onclick=closeModal;
+  const render=async()=>{
+    host.innerHTML='<div class="availability-empty">Loading ingredient stock…</div>';
+    const [rr,ir,sr,wr]=await Promise.all([
+      supabaseClient.from('inventory_recipe_lines').select('product_size,item_id,quantity_per_unit,optional').eq('recipe_type','product').eq('product_id',String(pr.id)),
+      supabaseClient.from('inventory_items').select('id,name,consumption_unit,purchase_unit,purchase_conversion_to_base,minimum_stock,active'),
+      supabaseClient.from('inventory_balances').select('item_id,quantity_on_hand'),
+      supabaseClient.from('warehouse_inventory_balances').select('item_id,quantity_on_hand')
+    ]);
+    const error=[rr,ir,sr,wr].find(x=>x.error);
+    if(error){host.innerHTML='<div class="availability-empty">Could not load ingredient stock: '+esc(error.error.message)+'</div>';return}
+    const recipes=(rr.data||[]).filter(x=>!selectedSize||x.product_size===selectedSize);
+    const items=new Map((ir.data||[]).map(x=>[String(x.id),x]));
+    const store=new Map((sr.data||[]).map(x=>[String(x.item_id),Number(x.quantity_on_hand)||0]));
+    const warehouse=new Map((wr.data||[]).map(x=>[String(x.item_id),Number(x.quantity_on_hand)||0]));
+    const grouped=new Map();
+    recipes.forEach(line=>{const id=String(line.item_id);const prev=grouped.get(id)||{qty:0,optional:true};prev.qty+=Number(line.quantity_per_unit)||0;prev.optional=prev.optional&&!!line.optional;grouped.set(id,prev)});
+    const unitQty=(item,n)=>{const factor=Number(item?.purchase_conversion_to_base)||1;return (Number(n)||0)/factor};
+    const unit=item=>item?.purchase_unit||item?.consumption_unit||'unit';
+    const fmtQty=n=>Number(n).toLocaleString('en-PH',{maximumFractionDigits:3});
+    const rows=[...grouped].map(([id,line])=>{
+      const item=items.get(id),onHand=store.get(id)||0,warehouseQty=warehouse.get(id)||0,min=Number(item?.minimum_stock)||0;
+      const status=onHand<=0?'Out of stock':(min>0&&onHand<=min?'Low stock':'In stock');
+      const cls=onHand<=0?'out':(min>0&&onHand<=min?'low':'ok');
+      return {id,item,line,onHand,warehouseQty,status,cls};
+    }).sort((a,b)=>({out:0,low:1,ok:2}[a.cls] - {out:0,low:1,ok:2}[b.cls]) || String(a.item?.name||'').localeCompare(String(b.item?.name||'')));
+    const selector=sizes.length>1?'<label class="ingredient-stock-size-label">Recipe size <select id="ingredient-stock-size">'+sizes.map(x=>'<option value="'+escAttr(x)+'" '+(x===selectedSize?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>':'';
+    const table=rows.length?'<div class="ingredient-stock-table-wrap"><table class="ingredient-stock-table"><thead><tr><th>Ingredient</th><th>Store stock</th><th>Warehouse stock</th><th>Status</th></tr></thead><tbody>'+rows.map(x=>{
+      const item=x.item,qtyUnit=unit(item),storeQty=fmtQty(unitQty(item,x.onHand)),whQty=fmtQty(unitQty(item,x.warehouseQty));
+      return '<tr class="'+x.cls+'"><td><strong>'+esc(item?.name||'Archived ingredient')+'</strong>'+(x.line.optional?'<small>Optional ingredient</small>':'')+'</td><td>'+storeQty+' '+esc(qtyUnit)+'</td><td>'+whQty+' '+esc(qtyUnit)+'</td><td><span class="ingredient-stock-status '+x.cls+'">'+x.status+'</span></td></tr>';
+    }).join('')+'</tbody></table></div>':'<div class="availability-empty">No recipe ingredients are configured for '+esc(selectedSize||'this item')+'.</div>';
+    host.innerHTML=selector+table+'<div class="ingredient-stock-note">Warehouse quantities are informational only. Transfer stock into Store Stock before it can be used for orders.</div>';
+    const sizeSelect=document.getElementById('ingredient-stock-size');if(sizeSelect)sizeSelect.onchange=()=>{selectedSize=sizeSelect.value;render()};
+  };
+  try{await render()}catch(e){host.innerHTML='<div class="availability-empty">Could not load ingredient stock details: '+esc(e.message||e)+'</div>'}
+}
 function mapShiftRow(row){
   return {id:String(row.id),businessDate:row.business_date,shiftNumber:Number(row.shift_number)||1,shiftName:row.shift_name||`Shift ${row.shift_number||1}`,status:row.status||'Open',openedAt:row.opened_at,openedBy:row.opened_by||'',openingCash:Number(row.opening_cash)||0,closedAt:row.closed_at||null,closedBy:row.closed_by||'',expectedCash:row.expected_cash==null?null:Number(row.expected_cash),actualCashCounted:row.actual_cash_counted==null?null:Number(row.actual_cash_counted),variance:row.variance==null?null:Number(row.variance),varianceReason:row.variance_reason||'',cashSales:Number(row.cash_sales)||0,gcashSales:Number(row.gcash_sales)||0,grabSales:Number(row.grab_sales)||0,cashIn:Number(row.cash_in)||0,cashOut:Number(row.cash_out)||0,expenses:Number(row.expenses)||0,transactionCount:Number(row.transaction_count)||0,cupsSold:Number(row.cups_sold)||0,updatedAt:row.updated_at||null};
 }
@@ -2100,21 +2144,23 @@ function renderPOS(){
       const recipeSizes=Object.keys(pr.sizes||{}).filter(k=>pr.sizes[k]!==null);const soldOut=isProductSoldOut(pr,selectedOrderDate)||(recipeSizes.length>0&&recipeSizes.every(k=>!inventoryVariantAvailable(pr.id,k)));
       const stockCounts=recipeSizes.map(k=>inventoryVariantRemaining(pr.id,k)).filter(count=>count!==null&&count>0);
       const stockLabel=stockCounts.length?`${Math.min(...stockCounts)} left`:'';
-      return `<button class="product-card ${pr.active?'':'unavailable'} ${soldOut?'sold-out':''}" data-pid="${pr.id}" data-cat="${escAttr(pr.category)}" ${soldOut?'disabled':''}>
+      return `<div class="product-card ${pr.active?'':'unavailable'} ${soldOut?'sold-out':''}" data-pid="${escAttr(pr.id)}" data-cat="${escAttr(pr.category)}" role="button" tabindex="0" aria-label="${escAttr(pr.name)}">
         ${soldOut?'<span class="soldout-ribbon">SOLD OUT</span>':''}
-        <div class="product-visual ${pr.image?'has-image':''}">${pr.image?`<img src="${pr.image}" alt="${escAttr(pr.name)}" loading="lazy">`:`<span>${productIcon(pr)}</span>`}</div>
+        <button type="button" class="ingredient-details-trigger" data-stock-details="${escAttr(pr.id)}" aria-label="View ingredient stock details for ${escAttr(pr.name)}" title="Ingredient stock details">ⓘ</button>
+        <div class="product-visual ${pr.image?'has-image':''}">${pr.image?`<img src="${escAttr(pr.image)}" alt="${escAttr(pr.name)}" loading="lazy">`:`<span>${productIcon(pr)}</span>`}</div>
         ${productIsDrink(pr)?'':'<span class="ptag">FOOD</span>'}
         <div class="pname">${esc(pr.name)}</div>
         <div class="pprice">${soldOut?'Unavailable':priceLabel}</div>
         ${stockLabel&&!soldOut?`<div class="product-stock-count">${esc(stockLabel)}</div>`:''}
         ${soldOut?'':'<span class="product-add">+</span>'}
-      </button>`;
+      </div>`;
     }).join('') || emptyGridMsg('No items in this category yet. Add some in Menu Management.');
-    grid.querySelectorAll('[data-pid]').forEach(b=>b.addEventListener('click',()=>{
-      const pr = MENU.products.find(x=>x.id===b.dataset.pid);
-      if(!pr || pr.active===false){toast('This item is currently delisted from the menu.');return;} const sizedKeys=Object.keys(pr.sizes||{}).filter(k=>pr.sizes[k]!==null); if(isProductSoldOut(pr,selectedOrderDate)||(sizedKeys.length>0&&sizedKeys.every(k=>!inventoryVariantAvailable(pr.id,k)))){toast(`${pr.name} is sold out today.`);return;}
-      openProductModal(pr);
-    }));
+    grid.querySelectorAll('[data-pid]').forEach(card=>{
+      const open=()=>{const pr=MENU.products.find(x=>x.id===card.dataset.pid);if(!pr||pr.active===false){toast('This item is currently delisted from the menu.');return;}const sizedKeys=Object.keys(pr.sizes||{}).filter(k=>pr.sizes[k]!==null);if(isProductSoldOut(pr,selectedOrderDate)||(sizedKeys.length>0&&sizedKeys.every(k=>!inventoryVariantAvailable(pr.id,k)))){openIngredientStockDetails(pr);return;}openProductModal(pr)};
+      card.addEventListener('click',e=>{if(e.target.closest('[data-stock-details]'))return;open()});
+      card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+    });
+    grid.querySelectorAll('[data-stock-details]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();const pr=MENU.products.find(x=>x.id===btn.dataset.stockDetails);if(pr)openIngredientStockDetails(pr)}));
   }
   renderOrderNumPreview();
   renderCart();
