@@ -31,7 +31,7 @@ async function getMenuPayload(){
  if(balanceResult.error)throw balanceResult.error;
  const businessDate=day.data||manilaDate();
  const sold=new Set((availabilityResult.data||[]).filter((x:any)=>x.status==="SoldOut").map((x:any)=>String(x.product_id)));
- const balances=new Map((balanceResult.data||[]).map((x:any)=>[String(x.item_id),Number(x.quantity_on_hand)||0]));
+ const balances=new Map<string,number>((balanceResult.data||[]).map((x:any)=>[String(x.item_id),Number(x.quantity_on_hand)||0] as [string,number]));
  const recipesByVariant=new Map<string,any[]>();
  for(const line of recipeResult.data||[]){
   if(line.recipe_type!=="product")continue;
