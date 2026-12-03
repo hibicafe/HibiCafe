@@ -189,9 +189,9 @@ $('track-submit').onclick=async()=>{
  }catch(e){$('track-error').textContent=e.message||'Unable to find order.'}
  finally{$('track-submit').disabled=false;$('track-submit').textContent='Track Order'}
 };
-let menuLoadPromise=null,lastMenuLoadedAt=0;
+let menuLoadPromise=null,lastMenuLoadedAt=0,menuRefreshQueued=false;
 async function loadMenu({force=false}={}){
- if(menuLoadPromise)return menuLoadPromise;
+ if(menuLoadPromise){if(force)menuRefreshQueued=true;return menuLoadPromise;}
  if(!force&&catalog.products.length&&Date.now()-lastMenuLoadedAt<30000)return;
  menuLoadPromise=(async()=>{
   try{
@@ -199,7 +199,10 @@ async function loadMenu({force=false}={}){
    $('menu-message').classList.add('hidden');renderCategories();renderMenu();renderCart();
   }catch(e){$('menu-message').classList.remove('hidden');$('menu-message').textContent=e.message||'Could not load the menu. Please try again later.';}
  })();
- try{return await menuLoadPromise}finally{menuLoadPromise=null}
+ try{return await menuLoadPromise}finally{
+  menuLoadPromise=null;
+  if(menuRefreshQueued){menuRefreshQueued=false;void loadMenu({force:true});}
+ }
 }
 function startAvailabilityRealtime(){
  const refreshFallback=()=>{if(!availabilityFallbackTimer)availabilityFallbackTimer=setInterval(()=>{if(!document.hidden)loadMenu({force:true})},60000)};
