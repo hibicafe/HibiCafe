@@ -1421,7 +1421,14 @@ function requireActionReason(label='this change'){
   if(!reason || !reason.trim()){ toast('A reason / note is required.'); return null; }
   return reason.trim();
 }
-function showApp(){ document.getElementById('login-screen').style.display='none'; document.getElementById('app').style.display=''; applyPermissions(); updateDatabaseStatusUI(); subscribeInventoryAvailability(); }
+function collapseAllNavigationGroups(){
+  document.querySelectorAll('#nav-tabs .nav-group').forEach(g=>{
+    g.classList.remove('expanded');
+    g.querySelector('[data-nav-group]')?.setAttribute('aria-expanded','false');
+  });
+  persistNavigationState();
+}
+function showApp(){ document.getElementById('login-screen').style.display='none'; document.getElementById('app').style.display=''; applyPermissions(); collapseAllNavigationGroups(); updateDatabaseStatusUI(); subscribeInventoryAvailability(); }
 function showLoginError(msg){ const e=document.getElementById('login-error'); e.textContent=msg||''; }
 async function doLogin(){
   showLoginError(''); const username=document.getElementById('login-username').value.trim().toLowerCase(); const password=document.getElementById('login-password').value;
