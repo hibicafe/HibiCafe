@@ -87,9 +87,9 @@ async function p2RenderMonthlyHistory(ym){
  }catch(e){host.innerHTML=`<div class="card" style="padding:16px;margin-top:16px;color:var(--rust);">Could not load monthly report delivery history: ${esc(e.message)}</div>`;}
 }
 async function p2ApplyRecipeCosting(monthData){
- const [rr,ir]=await Promise.all([supabaseClient.from('inventory_recipe_lines').select('recipe_type,product_id,product_size,addon_id,item_id,quantity_per_unit'),supabaseClient.from('inventory_items').select('id,purchase_price,purchase_conversion_to_base,purchase_conversion,conversion_to_base')]);
+ const [rr,ir]=await Promise.all([supabaseClient.from('inventory_recipe_lines').select('recipe_type,product_id,product_size,addon_id,item_id,quantity_per_unit'),supabaseClient.from('inventory_items').select('id,purchase_price,purchase_conversion_to_base,conversion_to_base')]);
  if(rr.error)throw rr.error;if(ir.error)throw ir.error;
- const costs=new Map((ir.data||[]).map(x=>{const conv=Number(x.purchase_conversion_to_base??x.purchase_conversion??x.conversion_to_base);const p=x.purchase_price;return [String(x.id),p!==null&&p!==undefined&&p!==''&&Number.isFinite(Number(p))&&Number(p)>=0&&Number.isFinite(conv)&&conv>0?Number(p)/conv:null]}));
+ const costs=new Map((ir.data||[]).map(x=>{const conv=Number(x.purchase_conversion_to_base??x.conversion_to_base);const p=x.purchase_price;return [String(x.id),p!==null&&p!==undefined&&p!==''&&Number.isFinite(Number(p))&&Number(p)>=0&&Number.isFinite(conv)&&conv>0?Number(p)/conv:null]}));
  const products=new Map(),addons=new Map();for(const x of rr.data||[]){const isAddon=x.recipe_type==='addon';const k=isAddon?String(x.addon_id):String(x.product_id)+'|'+String(x.product_size);const m=isAddon?addons:products;if(!m.has(k))m.set(k,[]);m.get(k).push(x)}
  const calc=(lines,q)=>{if(!lines?.length)return {cost:0,ok:false};let cost=0,ok=true;for(const x of lines){const unit=costs.get(String(x.item_id));if(unit===null||unit===undefined){ok=false;continue}cost+=Number(x.quantity_per_unit||0)*unit*q}return {cost,ok}};
  const byDate=new Map();let total=0,complete=true;
