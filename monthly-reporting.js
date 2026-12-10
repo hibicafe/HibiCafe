@@ -48,7 +48,7 @@ function p2MonthData(ym){
   const co=dayMoves.filter(x=>x.type==='Out').reduce((n,x)=>n+Number(x.amount||0),0);
   const gross=dayPaid.reduce((n,o)=>n+Number(o.subtotal||0),0);
   const disc=dayPaid.reduce((n,o)=>n+p2EffectiveDiscount(o),0);
-  daily.push({dateKey,transactions:dm.totalTx,cups:dm.cups,foodItems:dm.foodItems,gross,discounts:disc,salesAfterDiscounts:dm.grossSales,refunds:dm.refundTotal,netSales:dm.totalSales,cash:dm.pmAgg?.Cash?.sales||0,gcash:dm.pmAgg?.GCash?.sales||0,grab:dm.pmAgg?.GrabFood?.sales||0,cashIn:ci,cashOut:co,dailyExpenses:exp,opex,netAfterTracked:dm.totalSales-exp-opex-dm.estimatedFees});
+  daily.push({dateKey,transactions:dm.totalTx,cups:dm.cups,foodItems:dm.foodItems,gross,discounts:disc,salesAfterDiscounts:dm.grossSales,refunds:dm.refundTotal,netSales:dm.totalSales,cash:dm.pmAgg?.Cash?.sales||0,gcash:dm.pmAgg?.GCash?.sales||0,grab:dm.pmAgg?.GrabFood?.sales||0,cashIn:ci,cashOut:co,dailyExpenses:exp,opex,grabFees:dm.estimatedFees,netAfterTracked:dm.totalSales-exp-opex-dm.estimatedFees});
  }
  return {ym,start,end,orders,paid,m,grossSales,discountTotal,dailyExpensesTotal,opexTotal,trackedCosts,netAfterTracked,cashIn,cashOut,discounts,daily,activeDays:new Set(paid.map(o=>o.date)).size};
 }
@@ -94,8 +94,8 @@ async function p2ApplyRecipeCosting(monthData){
  const calc=(lines,q)=>{if(!lines?.length)return {cost:0,ok:true};let cost=0,ok=true;for(const x of lines){const unit=costs.get(String(x.item_id));if(unit===null||unit===undefined){ok=false;continue}cost+=Number(x.quantity_per_unit||0)*unit*q}return {cost,ok}};
  const byDate=new Map();let total=0,complete=true;
  for(const o of monthData.paid){let oc=0,ok=true;for(const i of o.items||[]){const q=Number(i.qty)||0;const p=calc(products.get(String(i.productId||'')+'|'+String(i.size||'')),q);oc+=p.cost;if(!p.ok)ok=false;for(const a of i.addons||[]){if(!a?.id||String(a.id).startsWith('promo-'))continue;const z=calc(addons.get(String(a.id)),q*(Number(a.qty)||1));oc+=z.cost;if(!z.ok)ok=false}}const d=byDate.get(o.date)||{cost:0,ok:true};d.cost+=oc;d.ok=d.ok&&ok;byDate.set(o.date,d);total+=oc;complete=complete&&ok}
- for(const d of monthData.daily){const v=byDate.get(d.dateKey)||{cost:0,ok:true};d.recipeCost=v.cost;d.netAfterRecipeCost=v.ok?Number(d.netSales||0)-v.cost-Number(d.dailyExpenses||0):null}
- monthData.recipeCost=total;monthData.netAfterRecipeCost=complete?Number(monthData.m.totalSales||0)-total-Number(monthData.dailyExpensesTotal||0):null;return monthData
+ for(const d of monthData.daily){const v=byDate.get(d.dateKey)||{cost:0,ok:true};d.recipeCost=v.cost;d.netAfterRecipeCost=v.ok?Number(d.netSales||0)-Number(d.grabFees||0)-v.cost-Number(d.dailyExpenses||0):null}
+ monthData.recipeCost=total;monthData.netAfterRecipeCost=complete?Number(monthData.m.totalSales||0)-Number(monthData.m.estimatedFees||0)-total-Number(monthData.dailyExpensesTotal||0):null;return monthData
 }
 const p2RecipeNetLabel=v=>v===null||v===undefined?'—':p2Money(v);
 renderMonthlyPerformance=async function(){
