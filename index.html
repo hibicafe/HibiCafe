@@ -1434,7 +1434,7 @@ async function doLogin(){
   showLoginError(''); const username=document.getElementById('login-username').value.trim().toLowerCase(); const password=document.getElementById('login-password').value;
   if(!username||!password){showLoginError('Enter your username and password.');return;}
   const btn=document.getElementById('login-btn'); btn.disabled=true; btn.textContent='Signing in…';
-  try{ const email=await getLoginProfile(username); if(!email) throw new Error('Invalid username or password.'); const {data,error}=await supabaseClient.auth.signInWithPassword({email,password}); if(error) throw error; CURRENT_USER=data.user; CURRENT_USER.access_token=data.session.access_token; await loadProfile(CURRENT_USER); await writeAudit('login','session',CURRENT_USER.id,'',{username:CURRENT_PROFILE?.username||username,role:CURRENT_PROFILE?.role||''}); showApp(); await loadAll(); await refreshInventoryVariantAvailability(); startLiveOrderSync(); startDatabaseHealthMonitor(); applyBranding(); goToPage('dashboard'); renderPOS(); renderOrderNumPreview(); }
+  try{ const email=await getLoginProfile(username); if(!email) throw new Error('Invalid username or password.'); const {data,error}=await supabaseClient.auth.signInWithPassword({email,password}); if(error) throw error; CURRENT_USER=data.user; CURRENT_USER.access_token=data.session.access_token; await loadProfile(CURRENT_USER); await writeAudit('login','session',CURRENT_USER.id,'',{username:CURRENT_PROFILE?.username||username,role:CURRENT_PROFILE?.role||''}); showApp(); goToPage('dashboard'); startDatabaseHealthMonitor(); await loadAll(); await refreshInventoryVariantAvailability(); startLiveOrderSync(); applyBranding(); renderDashboard(); renderPOS(); renderOrderNumPreview(); migrateLegacyProductImages().catch(e=>console.warn('Background product-image migration failed:',e)); }
   catch(e){ console.error(e); showLoginError(e.message==='Invalid login credentials'?'Invalid username or password.':e.message||'Unable to sign in.'); if(supabaseClient) await supabaseClient.auth.signOut(); }
   finally{btn.disabled=false;btn.textContent='Sign in';}
 }
@@ -2382,12 +2382,15 @@ function startLiveOrderSync(){
 }
 
 async function loadAll(){
-  MENU = await storeGet('hibi-menu', MENU);
-  ADDONS = await storeGet('hibi-addons', ADDONS);
-  SETTINGS = await storeGet('hibi-settings', SETTINGS);
+  // These shared configuration records are independent; fetch them together.
+  const [menu,addons,settings]=await Promise.all([
+    storeGet('hibi-menu', MENU),
+    storeGet('hibi-addons', ADDONS),
+    storeGet('hibi-settings', SETTINGS)
+  ]);
+  MENU=menu; ADDONS=addons; SETTINGS=settings;
   applyBranding();
   await Promise.all([loadPosOrders(),loadFinancialRows(),loadProductAvailability(),loadShifts(),isSuperuser()?Promise.all([loadFundTransactions(),loadFundSnapshots()]):loadFundSnapshots()]);
-  await migrateLegacyProductImages();
 }
 async function persistMenu(){ await storeSet('hibi-menu', MENU); }
 async function persistAddons(){ await storeSet('hibi-addons', ADDONS); }
