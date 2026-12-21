@@ -80,7 +80,7 @@
     }
   }
   async function markAll(){
-    const ids=items.filter(x=>!x.is_read).map(x=>x.id);if(!ids.length)return;
+    const ids=items.filter(x=>!x.is_read&&isRelevantItem(x)).map(x=>x.id);if(!ids.length)return;
     const {error}=await client.from('notification_recipients').update({is_read:true,read_at:new Date().toISOString()}).in('id',ids).eq('user_id',user.id);
     if(error){console.warn(error.message);return}items.forEach(x=>{x.is_read=true});render();
   }
