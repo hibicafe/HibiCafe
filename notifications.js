@@ -1,9 +1,10 @@
 /* Hibi Cafe POS notification center. Loaded after the main Supabase client is defined. */
 (()=> {
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const categoryLabel={orders:'Orders',inventory:'Inventory',cash:'Cash & reconciliation',operations:'Operations',administration:'Administration',system:'System'};
+  const categoryLabel={orders:'Online orders',inventory:'Stock',operations:'Messages'};
   let client=null,user=null,channel=null,items=[],filter='all',panel=null,bell=null,seen=new Set(),audio=null;
-  const unread=()=>items.filter(x=>!x.is_read).length;
+  const isRelevantItem=x=>{const n=x.notification||{};return (n.category==='orders'&&n.event_type==='new_order')||(n.category==='operations'&&n.event_type==='new_messenger_message')||(n.category==='inventory'&&['ingredient_out_of_stock','ingredient_low_stock','warehouse_stock_available'].includes(n.event_type));};
+  const unread=()=>items.filter(x=>!x.is_read&&isRelevantItem(x)).length;
   function sound(){
     try{
       const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
@@ -42,20 +43,22 @@
     host.insertBefore(bell,host.querySelector('#logout-btn')||host.firstChild);
     panel=document.createElement('section');panel.id='hibi-notification-panel';panel.setAttribute('aria-label','Notifications');document.body.appendChild(panel);
     bell.addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open'))render()});
-    document.addEventListener('click',e=>{if(panel?.classList.contains('open')&&!panel.contains(e.target)&&!bell.contains(e.target))panel.classList.remove('open')});
+    document.addEventListener('click',e=>{const path=e.composedPath?.()||[];const inside=path.includes(panel)||path.includes(bell)||panel?.contains(e.target)||bell?.contains(e.target);if(panel?.classList.contains('open')&&!inside)panel.classList.remove('open')});
     document.addEventListener('visibilitychange',()=>{});
   }
   function dateLabel(v){const d=new Date(v);return Number.isNaN(d.getTime())?'':d.toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
   function iconFor(c){return ({orders:'🛍',inventory:'📦',cash:'₱',operations:'🗓',administration:'⚙',system:'ⓘ'})[c]||'•'}
+  function isRelevant(x){const n=x.notification||{};return (n.category==='orders'&&n.event_type==='new_order')||(n.category==='operations'&&n.event_type==='new_messenger_message')||(n.category==='inventory'&&['ingredient_out_of_stock','ingredient_low_stock','warehouse_stock_available'].includes(n.event_type));}
   function render(){
     if(!panel)return;
-    const shown=items.filter(x=>filter==='all'||(filter==='unread'?!x.is_read:x.notification?.category===filter));
+    const relevant=items.filter(isRelevant);
+    const shown=relevant.filter(x=>filter==='all'||(filter==='unread'&&!x.is_read)||(filter==='orders'&&x.notification?.category==='orders')||(filter==='messages'&&x.notification?.event_type==='new_messenger_message')||(filter==='stock'&&x.notification?.category==='inventory'));
     const allow=typeof Notification!=='undefined'&&Notification.permission==='default';
     panel.innerHTML='<div class="hibi-notif-head"><strong>Notifications'+(unread()?' · '+unread()+' unread':'')+'</strong><button class="hibi-notif-action" id="hibi-mark-all">Mark all as read</button></div>'+
       (allow?'<div class="hibi-notif-enable"><span>Enable desktop notifications on this device.</span><button id="hibi-enable-browser">Enable</button></div>':'')+
-      '<div class="hibi-notif-filters">'+[['all','All'],['unread','Unread'],['orders','Orders'],['inventory','Inventory'],['cash','Cash'],['operations','Operations']].map(([v,l])=>'<button class="hibi-notif-filter '+(filter===v?'active':'')+'" data-filter="'+v+'">'+l+'</button>').join('')+'</div>'+
-      '<div class="hibi-notif-list">'+(shown.length?shown.map(x=>{const n=x.notification||{};return '<div class="hibi-notif-row '+(!x.is_read?'unread':'')+'" data-notification="'+x.id+'"><div class="hibi-notif-icon">'+iconFor(n.category)+'</div><div class="hibi-notif-copy"><div class="hibi-notif-title">'+esc(n.title)+'</div><div class="hibi-notif-message">'+esc(n.message)+'</div><div class="hibi-notif-meta">'+esc(categoryLabel[n.category]||'Notification')+' · '+dateLabel(n.created_at)+'</div></div>'+(!x.is_read?'<span class="hibi-notif-dot"></span>':'')+'</div>'}).join(''):'<div class="hibi-notif-empty">You’re all caught up.</div>')+'</div>'+
-      '<div class="hibi-notif-footer"><span>Showing the last 30 days</span><span>'+items.length+' notifications</span></div>';
+      '<div class="hibi-notif-filters">'+[['all','All'],['unread','Unread'],['orders','Online orders'],['messages','Messages'],['stock','Stocks']].map(([v,l])=>'<button class="hibi-notif-filter '+(filter===v?'active':'')+'" data-filter="'+v+'">'+l+'</button>').join('')+'</div>'+
+      '<div class="hibi-notif-list">'+(shown.length?shown.map(x=>{const n=x.notification||{};return '<div class="hibi-notif-row '+(!x.is_read?'unread':'')+'" data-notification="'+x.id+'"><div class="hibi-notif-icon">'+iconFor(n.category)+'</div><div class="hibi-notif-copy"><div class="hibi-notif-title">'+esc(n.title)+'</div><div class="hibi-notif-message">'+esc(n.message)+'</div><div class="hibi-notif-meta">'+esc(n.event_type==='new_messenger_message'?'Messages':categoryLabel[n.category]||'Notification')+' · '+dateLabel(n.created_at)+'</div></div>'+(!x.is_read?'<span class="hibi-notif-dot"></span>':'')+'</div>'}).join(''):'<div class="hibi-notif-empty">You’re all caught up.</div>')+'</div>'+
+      '<div class="hibi-notif-footer"><span>Showing the last 30 days</span><span>'+relevant.length+' notifications</span></div>';
     panel.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()});
     panel.querySelector('#hibi-mark-all')?.addEventListener('click',markAll);
     panel.querySelector('#hibi-enable-browser')?.addEventListener('click',enableBrowser);
@@ -77,7 +80,7 @@
     }
   }
   async function markAll(){
-    const ids=items.filter(x=>!x.is_read).map(x=>x.id);if(!ids.length)return;
+    const ids=items.filter(x=>!x.is_read&&isRelevantItem(x)).map(x=>x.id);if(!ids.length)return;
     const {error}=await client.from('notification_recipients').update({is_read:true,read_at:new Date().toISOString()}).in('id',ids).eq('user_id',user.id);
     if(error){console.warn(error.message);return}items.forEach(x=>{x.is_read=true});render();
   }
