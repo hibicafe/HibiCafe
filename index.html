@@ -1428,7 +1428,7 @@ function collapseAllNavigationGroups(){
   });
   persistNavigationState();
 }
-function showApp(){ document.getElementById('login-screen').style.display='none'; document.getElementById('app').style.display=''; applyPermissions(); collapseAllNavigationGroups(); updateDatabaseStatusUI(); subscribeInventoryAvailability(); if(window.HibiNotifications)HibiNotifications.start(supabaseClient,CURRENT_USER); }
+function showApp(){ document.getElementById('login-screen').style.display='none'; document.getElementById('app').style.display=''; applyPermissions(); collapseAllNavigationGroups(); updateDatabaseStatusUI(); subscribeInventoryAvailability(); if(window.HibiNotifications)HibiNotifications.start(supabaseClient,CURRENT_USER); if(window.HibiMessenger)HibiMessenger.start(supabaseClient,CURRENT_USER,CURRENT_PROFILE); }
 function showLoginError(msg){ const e=document.getElementById('login-error'); e.textContent=msg||''; }
 async function doLogin(){
   showLoginError(''); const username=document.getElementById('login-username').value.trim().toLowerCase(); const password=document.getElementById('login-password').value;
@@ -1438,7 +1438,7 @@ async function doLogin(){
   catch(e){ console.error(e); showLoginError(e.message==='Invalid login credentials'?'Invalid username or password.':e.message||'Unable to sign in.'); if(supabaseClient) await supabaseClient.auth.signOut(); }
   finally{btn.disabled=false;btn.textContent='Sign in';}
 }
-async function doLogout(){ if(window.HibiNotifications)HibiNotifications.stop(); stopLiveOrderSync(); stopDatabaseHealthMonitor(); if(CURRENT_USER) await writeAudit('logout','session',CURRENT_USER.id,'',{username:CURRENT_PROFILE?.username||'',role:CURRENT_PROFILE?.role||''}); if(supabaseClient) await supabaseClient.auth.signOut(); CURRENT_USER=null; CURRENT_PROFILE=null; FUND_TRANSACTIONS=[]; document.getElementById('app').style.display='none'; document.getElementById('login-screen').style.display='flex'; document.getElementById('login-password').value=''; showLoginError(''); }
+async function doLogout(){ if(window.HibiMessenger)HibiMessenger.stop(); if(window.HibiNotifications)HibiNotifications.stop(); stopLiveOrderSync(); stopDatabaseHealthMonitor(); if(CURRENT_USER) await writeAudit('logout','session',CURRENT_USER.id,'',{username:CURRENT_PROFILE?.username||'',role:CURRENT_PROFILE?.role||''}); if(supabaseClient) await supabaseClient.auth.signOut(); CURRENT_USER=null; CURRENT_PROFILE=null; FUND_TRANSACTIONS=[]; document.getElementById('app').style.display='none'; document.getElementById('login-screen').style.display='flex'; document.getElementById('login-password').value=''; showLoginError(''); }
 
 let supabaseOk = HAS_SUPABASE; // connection health only; never used as permission or as a reason to save locally
 let LAST_DB_SYNC_AT = null;
@@ -2520,7 +2520,7 @@ function goToPage(requestedPage){
   else if(pageId==='admin-audit')route='audit';
   else if(pageId==='admin-settings')route='settings';
   const permissionMap={'shifts':'expenses','menu-products':'menu','menu-recipes':'menu','inventory-store':'inventory','inventory-warehouse':'inventory','inventory-movements':'inventory','inventory-counts':'inventory','inventory-categories':'inventory','admin-audit':'audit','admin-settings':'settings'};
-  const requiredPermission=permissionMap[pageId]||(route==='grab'?'grab':route);
+  const requiredPermission=permissionMap[pageId]||(route==='grab'?'grab':route==='messenger'?'orders':route);
   if(!can(requiredPermission) || (['admin-audit','inventory-categories','inventory-movements','inventory-counts','reports-monthly','reports-yearly'].includes(pageId)&&!isSuperuser())){toast('You do not have access to this section.');return;}
   document.querySelectorAll('#nav-tabs button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===pageId));
   const activeButton=document.querySelector('#nav-tabs button[data-page="'+pageId+'"]');
@@ -5323,6 +5323,7 @@ function escAttr(s){ return esc(s); }
 </script>
 <script src="phase1.js?v=20261210-loader-repair"></script>
 <script src="notifications.js?v=20261221-notification-center-1"></script>
+<script src="messenger.js?v=20261221-messenger-1"></script>
 <script>
 (async function boot(){
   if(typeof p1Load!=='function'){showLoginError('The Phase 1 application file could not load. Refresh or verify phase1.js was uploaded.');return;}
