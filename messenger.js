@@ -3,8 +3,8 @@
  let db,user,profile,channel,activeId=null,conversations=[],orders=[];
  function ensureUI(){
   if(!document.getElementById("hibi-messenger-nav")){
-   const host=document.querySelector('#nav-tabs .nav-group[data-group="operations"] .nav-children');
-   if(host){const b=document.createElement("button");b.id="hibi-messenger-nav";b.className="nav-link";b.dataset.page="messenger";b.dataset.permission="orders";b.title="Messenger";b.innerHTML='<span class="nav-label">Messenger</span>';host.appendChild(b);}
+   const host=document.querySelector('#app .topbar-right');
+   if(host){const b=document.createElement("button");b.id="hibi-messenger-nav";b.type="button";b.className="hibi-messenger-action";b.dataset.page="messenger";b.dataset.permission="orders";b.title="Messages";b.setAttribute("aria-label","Messages");b.innerHTML='<span aria-hidden="true">✉</span>';b.addEventListener("click",()=>{if(typeof goToPage==="function")goToPage("messenger");});host.insertBefore(b,host.querySelector("#logout-btn")||null);}
   }
   if(!document.getElementById("page-messenger")){
    const p=document.createElement("div");p.className="page";p.id="page-messenger";
