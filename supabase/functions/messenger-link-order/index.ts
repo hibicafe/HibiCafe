@@ -4,7 +4,7 @@ const json=(v:unknown,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return json({error:"Method not allowed"},405);
- const auth=req.headers.get("Authorization")||"",token=auth.replace(/^Bearer\\s+/i,"");
+ const auth=req.headers.get("Authorization")||"",token=auth.replace(/^Bearer\s+/i,"");
  if(!token||token===auth)return json({error:"Sign-in required."},401);
  const url=Deno.env.get("SUPABASE_URL")!,anon=Deno.env.get("SUPABASE_ANON_KEY")||Deno.env.get("SUPABASE_PUBLISHABLE_KEY")||"";
  const userDb=createClient(url,anon,{global:{headers:{Authorization:auth}},auth:{persistSession:false,autoRefreshToken:false}});
