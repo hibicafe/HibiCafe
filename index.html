@@ -2897,20 +2897,25 @@ document.getElementById('nav-tabs').addEventListener('click',(e)=>{
   const groupBtn=e.target.closest('button[data-nav-group]');
   if(groupBtn){
     const group=groupBtn.closest('.nav-group');
-    if(document.getElementById('app')?.classList.contains('sidebar-collapsed')){
-      document.getElementById('app').classList.remove('sidebar-collapsed');
-      setNavigationGroup(group.dataset.group,true);
-      persistNavigationState();
-      return;
-    }
-    const expanded=!group.classList.contains('expanded');
-    setNavigationGroup(group.dataset.group,expanded);
+    if(!group)return;
+    // Navigation icons are menu launchers, not on/off toggles:
+    // clicking one always leaves its menu open and closes every other menu.
+    document.querySelectorAll('#nav-tabs .nav-group').forEach(g=>{
+      const open=g===group;
+      g.classList.toggle('expanded',open);
+      g.querySelector('[data-nav-group]')?.setAttribute('aria-expanded',String(open));
+    });
     persistNavigationState();
     return;
   }
   const btn=e.target.closest('button[data-page]');
   if(!btn||btn.hidden)return;
+  collapseAllNavigationGroups();
   goToPage(btn.dataset.page);
+});
+// Close menus on any interaction outside the navigation bar.
+document.addEventListener('pointerdown',(e)=>{
+  if(!e.target.closest('#nav-tabs')) collapseAllNavigationGroups();
 });
 document.getElementById('sidebar-collapse-toggle')?.addEventListener('click',()=>{
   const app=document.getElementById('app');app.classList.toggle('sidebar-collapsed');persistNavigationState();
@@ -2935,9 +2940,8 @@ function goToPage(requestedPage){
   const requiredPermission=permissionMap[pageId]||(route==='grab'?'grab':route==='messenger'?'orders':route);
   if(!can(requiredPermission) || (['admin-audit','inventory-categories','inventory-movements','inventory-counts','reports-monthly','reports-yearly'].includes(pageId)&&!isSuperuser())){toast('You do not have access to this section.');return;}
   document.querySelectorAll('#app button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===pageId));
-  const activeButton=document.querySelector('#app button[data-page="'+pageId+'"]');
-  const activeGroup=activeButton?.closest('.nav-group');
-  if(activeGroup){document.querySelectorAll('#nav-tabs .nav-group').forEach(g=>{if(g!==activeGroup&&g.dataset.group===activeGroup.dataset.group)g.classList.remove('expanded')});setNavigationGroup(activeGroup.dataset.group,true);}
+  // Page navigation should never leave a dropdown hanging open.
+  collapseAllNavigationGroups();
   const actualPage=route==='grab'?'pos':route;
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active','motion-enter'));
   const nextPage=document.getElementById('page-'+actualPage);
