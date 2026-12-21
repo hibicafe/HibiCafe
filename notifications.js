@@ -38,7 +38,7 @@
       .hibi-notif-enable button{border:0;background:#39452f;color:#fff;border-radius:7px;padding:7px 9px;font-size:10px;font-weight:700;cursor:pointer}
       @media(max-width:560px){#hibi-notification-panel{right:8px;top:58px;width:calc(100vw - 16px)}}
     `;document.head.appendChild(style);
-    bell=document.createElement('button');bell.id='hibi-notification-bell';bell.type='button';bell.title='Notifications';bell.setAttribute('aria-label','Notifications');bell.innerHTML='♧<span id="hibi-notification-count" style="display:none"></span>';
+    bell=document.createElement('button');bell.id='hibi-notification-bell';bell.type='button';bell.title='Notifications';bell.setAttribute('aria-label','Notifications');bell.innerHTML='🔔<span id="hibi-notification-count" style="display:none"></span>';
     host.insertBefore(bell,host.querySelector('#logout-btn')||host.firstChild);
     panel=document.createElement('section');panel.id='hibi-notification-panel';panel.setAttribute('aria-label','Notifications');document.body.appendChild(panel);
     bell.addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open'))render()});
@@ -98,7 +98,7 @@
   function stop(){if(channel){client.removeChannel(channel);channel=null}if(panel)panel.classList.remove('open');items=[];seen.clear()}
   function start(supabase,userData){
     stop();client=supabase;user=userData;if(!client||!user?.id)return;
-    ensureUi();fetchItems();
+    ensureUi();client.rpc('hibi_cleanup_old_notifications').then(({error})=>{if(error)console.warn('Notification cleanup unavailable:',error.message);return fetchItems()}).catch(e=>{console.warn('Notification cleanup unavailable:',e.message);fetchItems()});
     channel=client.channel('hibi-notifications-'+user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'notification_recipients',filter:'user_id=eq.'+user.id},payload=>fetchOne(payload.new.id)).subscribe();
   }
   window.HibiNotifications={start,stop,refresh:fetchItems};
