@@ -22,7 +22,11 @@ grant update(unread_count) on public.messenger_conversations to authenticated;
 drop policy if exists messenger_conversations_read_active on public.messenger_conversations;
 create policy messenger_conversations_read_active on public.messenger_conversations for select to authenticated using (public.hibi_is_active_user());
 drop policy if exists messenger_conversations_link_order_superuser on public.messenger_conversations;
-create policy messenger_conversations_link_order_superuser on public.messenger_conversations for update to authenticated using (public.hibi_is_superuser()) with check (public.hibi_is_superuser());
+drop policy if exists messenger_conversations_mark_read on public.messenger_conversations;
+create policy messenger_conversations_mark_read on public.messenger_conversations
+ for update to authenticated
+ using (exists(select 1 from public.user_profiles p where p.auth_user_id=auth.uid() and p.active=true))
+ with check (exists(select 1 from public.user_profiles p where p.auth_user_id=auth.uid() and p.active=true));
 drop policy if exists messenger_messages_read_active on public.messenger_messages;
 create policy messenger_messages_read_active on public.messenger_messages for select to authenticated using (
  public.hibi_is_active_user() and exists(select 1 from public.messenger_conversations c where c.id=conversation_id)
