@@ -88,7 +88,7 @@
     const n=x.notification||{};
     if(n.reference_type==='messenger_conversation'&&typeof goToPage==='function'){goToPage('messenger');window.HibiMessenger?.openConversation(n.reference_id)}
     else if(n.reference_type==='order'&&typeof goToPage==='function')goToPage('orders');
-    else if(n.reference_type==='inventory_item'&&typeof goToPage==='function')goToPage('inventory');
+    else if(n.reference_type==='inventory_item'&&typeof goToPage==='function')goToPage('inventory-store');
     else if(n.reference_type==='cash_shift'||n.reference_type==='reconciliation'){if(typeof goToPage==='function')goToPage('dashboard')}
   }
   async function enableBrowser(){
