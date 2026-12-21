@@ -71,6 +71,22 @@ end;
 $$;
 revoke all on function public.hibi_create_notification(text,text,text,text,text,text,text) from public,anon,authenticated;
 
+create or replace function public.hibi_cleanup_old_notifications()
+returns integer language plpgsql security definer set search_path=pg_catalog,public
+as $
+declare v_deleted integer;
+begin
+  if auth.uid() is null or not public.hibi_is_active_user() then
+    raise exception 'Active authenticated user required';
+  end if;
+  delete from public.notifications where created_at < now()-interval '30 days';
+  get diagnostics v_deleted = row_count;
+  return v_deleted;
+end;
+$;
+revoke all on function public.hibi_cleanup_old_notifications() from public,anon;
+grant execute on function public.hibi_cleanup_old_notifications() to authenticated;
+
 create or replace function public.hibi_inventory_status(p_qty numeric,p_minimum numeric)
 returns text language sql immutable set search_path=pg_catalog
 as $$
@@ -105,10 +121,10 @@ begin
     v_event:='ingredient_low_stock';v_title:=v_item.name||' is running low';
   end if;
   if v_warehouse>0 then
-    v_message:='Store: '||trim(to_char(new.quantity_on_hand/nullif(v_item.purchase_conversion_to_base,0),'FM999,999,990.###'))||' '||v_item.purchase_unit||
-      '. Warehouse stock is available ('||trim(to_char(v_warehouse/nullif(v_item.purchase_conversion_to_base,0),'FM999,999,990.###'))||' '||v_item.purchase_unit||'). Get from Warehouse.';
+    v_message:='Store: '||trim(to_char(new.quantity_on_hand/nullif(v_item.purchase_conversion_to_base,0),'FM999,999,990.999'))||' '||v_item.purchase_unit||
+      '. Warehouse stock is available ('||trim(to_char(v_warehouse/nullif(v_item.purchase_conversion_to_base,0),'FM999,999,990.999'))||' '||v_item.purchase_unit||'). Get from Warehouse.';
   else
-    v_message:='Store stock: '||trim(to_char(new.quantity_on_hand/nullif(v_item.purchase_conversion_to_base,0),'FM999,999,990.###'))||' '||v_item.purchase_unit||
+    v_message:='Store stock: '||trim(to_char(new.quantity_on_hand/nullif(v_item.purchase_conversion_to_base,0),'FM999,999,990.999'))||' '||v_item.purchase_unit||
       '. No warehouse stock available. Needs replenishment.';
   end if;
   perform public.hibi_create_notification('inventory',v_event,v_title,v_message,'inventory_item',new.item_id::text,
@@ -135,8 +151,8 @@ begin
   if v_status='in_stock' then return new; end if;
   perform public.hibi_create_notification('inventory','warehouse_stock_available',
     v_item.name||' — Get from Warehouse',
-    'Store: '||trim(to_char(v_store/nullif(v_item.purchase_conversion_to_base,0),'FM999,999,990.###'))||' '||v_item.purchase_unit||
-    '. Warehouse: '||trim(to_char(new.quantity_on_hand/nullif(v_item.purchase_conversion_to_base,0),'FM999,999,990.###'))||' '||v_item.purchase_unit||
+    'Store: '||trim(to_char(v_store/nullif(v_item.purchase_conversion_to_base,0),'FM999,999,990.999'))||' '||v_item.purchase_unit||
+    '. Warehouse: '||trim(to_char(new.quantity_on_hand/nullif(v_item.purchase_conversion_to_base,0),'FM999,999,990.999'))||' '||v_item.purchase_unit||
     '. Transfer manually using Warehouse stock actions.',
     'inventory_item',new.item_id::text,'warehouse_available:'||new.item_id::text||':'||new.updated_at::text);
   return new;
