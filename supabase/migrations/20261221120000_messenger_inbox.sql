@@ -18,7 +18,7 @@ create index if not exists messenger_messages_conversation_created_idx on public
 alter table public.messenger_conversations enable row level security;
 alter table public.messenger_messages enable row level security;
 grant select on public.messenger_conversations,public.messenger_messages to authenticated;
-grant update(linked_order_id) on public.messenger_conversations to authenticated;
+grant update(unread_count) on public.messenger_conversations to authenticated;
 drop policy if exists messenger_conversations_read_active on public.messenger_conversations;
 create policy messenger_conversations_read_active on public.messenger_conversations for select to authenticated using (public.hibi_is_active_user());
 drop policy if exists messenger_conversations_link_order_superuser on public.messenger_conversations;
