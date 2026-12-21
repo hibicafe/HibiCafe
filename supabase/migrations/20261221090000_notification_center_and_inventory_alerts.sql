@@ -73,7 +73,7 @@ revoke all on function public.hibi_create_notification(text,text,text,text,text,
 
 create or replace function public.hibi_cleanup_old_notifications()
 returns integer language plpgsql security definer set search_path=pg_catalog,public
-as $
+as $$
 declare v_deleted integer;
 begin
   if auth.uid() is null or not public.hibi_is_active_user() then
@@ -83,7 +83,7 @@ begin
   get diagnostics v_deleted = row_count;
   return v_deleted;
 end;
-$;
+$$;
 revoke all on function public.hibi_cleanup_old_notifications() from public,anon;
 grant execute on function public.hibi_cleanup_old_notifications() to authenticated;
 
