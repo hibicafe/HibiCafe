@@ -86,7 +86,8 @@
     if(!x.is_read){const {error}=await client.from('notification_recipients').update({is_read:true,read_at:new Date().toISOString()}).eq('id',id).eq('user_id',user.id);if(!error)x.is_read=true}
     panel.classList.remove('open');render();
     const n=x.notification||{};
-    if(n.reference_type==='messenger_conversation'&&typeof goToPage==='function'){goToPage('messenger');window.HibiMessenger?.openConversation(n.reference_id)}\n    else if(n.reference_type==='order'&&typeof goToPage==='function')goToPage('orders');
+    if(n.reference_type==='messenger_conversation'&&typeof goToPage==='function'){goToPage('messenger');window.HibiMessenger?.openConversation(n.reference_id)}
+    else if(n.reference_type==='order'&&typeof goToPage==='function')goToPage('orders');
     else if(n.reference_type==='inventory_item'&&typeof goToPage==='function')goToPage('inventory');
     else if(n.reference_type==='cash_shift'||n.reference_type==='reconciliation'){if(typeof goToPage==='function')goToPage('dashboard')}
   }
