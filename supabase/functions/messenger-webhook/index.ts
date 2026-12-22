@@ -14,12 +14,12 @@ async function getSenderProfile(psid:string,pageToken:string){
  url.searchParams.set("fields","first_name,last_name,profile_pic");
  url.searchParams.set("access_token",pageToken);
  try{
-  const res=await fetch(url,{signal:AbortSignal.timeout(4500)});
+  const res=await fetch(url,{signal:AbortSignal.timeout(10000),cache:"no-store"});
   const data:any=await res.json().catch(()=>({}));
   if(!res.ok||data.error){console.warn("Messenger profile lookup failed",data.error?.message||res.status);return null;}
   const name=[data.first_name,data.last_name].filter(Boolean).join(" ").trim();
   return {customer_name:name||null,customer_profile_pic:typeof data.profile_pic==="string"?data.profile_pic:null};
- }catch(err){console.warn("Messenger profile lookup unavailable",String(err));return null;}
+ }catch(err){console.warn("Messenger profile lookup unavailable",err instanceof Error?`${err.name}: ${err.message}`:String(err));return null;}
 }
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
