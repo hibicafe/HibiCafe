@@ -1,5 +1,9 @@
 (() => {
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const senderName=c=>c?.customer_name||("Customer "+String(c?.customer_psid||"").slice(-5));
+ const avatar=(c,size=38)=>c?.customer_profile_pic
+  ? '<img src="'+esc(c.customer_profile_pic)+'" alt="" referrerpolicy="no-referrer" style="width:'+size+'px;height:'+size+'px;flex:0 0 '+size+'px;border-radius:50%;object-fit:cover;background:#eee">'
+  : '<span aria-hidden="true" style="width:'+size+'px;height:'+size+'px;flex:0 0 '+size+'px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#eee;color:#666;font-size:'+Math.round(size*.42)+'px">●</span>';
  let db,user,profile,channel,activeId=null,conversations=[],orders=[];
  function ensureUI(){
   if(!document.getElementById("hibi-messenger-nav")){
@@ -18,17 +22,20 @@
  }
  async function loadConversations(){
   if(!db)return;const el=document.getElementById("hibi-messenger-list");
-  const {data,error}=await db.from("messenger_conversations").select("id,customer_psid,customer_name,last_message,last_message_at,unread_count,linked_order_id").order("last_message_at",{ascending:false}).limit(100);
+  const {data,error}=await db.from("messenger_conversations").select("id,customer_psid,customer_name,customer_profile_pic,last_message,last_message_at,unread_count,linked_order_id").order("last_message_at",{ascending:false}).limit(100);
   if(error){if(el)el.innerHTML='<div class="empty-state">Could not load Messenger. Confirm the inbox migration is applied.</div>';return;}
-  conversations=data||[];renderList();if(activeId&&conversations.some(c=>c.id===activeId)){loadMessages(activeId);renderOrderLink();}
+  conversations=data||[];renderList();if(activeId&&conversations.some(c=>c.id===activeId)){loadMessages(activeId);renderOrderLink();renderThreadHead();}
  }
  function renderList(){
   const el=document.getElementById("hibi-messenger-list");if(!el)return;
-  el.innerHTML=conversations.length?conversations.map(c=>'<button type="button" data-conversation="'+esc(c.id)+'" style="width:100%;display:block;text-align:left;padding:14px;border:0;border-bottom:1px solid var(--line);background:'+(activeId===c.id?'#f4f5ef':'#fff')+'"><div style="display:flex;justify-content:space-between;gap:8px"><strong>'+esc(c.customer_name||("Customer "+String(c.customer_psid).slice(-5)))+'</strong>'+(c.unread_count?'<span class="status-badge status-New">'+c.unread_count+'</span>':'')+'</div><div style="font-size:12px;color:var(--text-dim);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(c.last_message)+'</div><div style="font-size:10px;color:var(--text-dim);margin-top:5px">'+new Date(c.last_message_at).toLocaleString("en-PH",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</div></button>').join(""):'<div class="empty-state">No Messenger conversations yet.</div>';
+  el.innerHTML=conversations.length?conversations.map(c=>'<button type="button" data-conversation="'+esc(c.id)+'" style="width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:13px;border:0;border-bottom:1px solid var(--line);background:'+(activeId===c.id?'#f4f5ef':'#fff')+'">'+avatar(c,40)+'<span style="display:block;min-width:0;flex:1"><span style="display:flex;justify-content:space-between;gap:8px"><strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(senderName(c))+'</strong>'+(c.unread_count?'<span class="status-badge status-New">'+c.unread_count+'</span>':'')+'</span><span style="display:block;font-size:12px;color:var(--text-dim);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(c.last_message)+'</span><span style="display:block;font-size:10px;color:var(--text-dim);margin-top:5px">'+new Date(c.last_message_at).toLocaleString("en-PH",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</span></span></button>').join(""):'<div class="empty-state">No Messenger conversations yet.</div>';
+ }
+ function renderThreadHead(){
+  const c=conversations.find(x=>x.id===activeId),head=document.getElementById("hibi-messenger-thread-head");if(!head)return;
+  head.innerHTML='<div style="display:flex;align-items:center;gap:11px">'+avatar(c,42)+'<span>'+esc(senderName(c))+'</span></div>';
  }
  async function openConversation(id){
-  activeId=id;const c=conversations.find(x=>x.id===id);renderList();renderOrderLink();
-  document.getElementById("hibi-messenger-thread-head").textContent=c?.customer_name||("Customer "+String(c?.customer_psid||"").slice(-5));
+  activeId=id;renderList();renderOrderLink();renderThreadHead();
   document.getElementById("hibi-messenger-input").disabled=false;document.getElementById("hibi-messenger-send").disabled=false;
   await loadMessages(id);await db.from("messenger_conversations").update({unread_count:0}).eq("id",id);
   conversations=conversations.map(x=>x.id===id?{...x,unread_count:0}:x);renderList();
